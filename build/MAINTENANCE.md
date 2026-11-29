@@ -95,3 +95,12 @@ PYTHONHASHSEED=0 python3 build/build_site.py
 要点枠は復元パーサ（rebuild_db_from_docs.py）に拾われないよう、`class="fact"`・`<dt>`・
 `class="offbtn"`・`class="badge"`・`<h2>` を使っていない。要点枠を改修するときもこの制約を守り、
 必ず `bash build/verify.sh` を通すこと。
+
+## 近くの自治体の同じ制度・特集/ガイドとの相互リンク（回遊導線）
+- 隣接データ `data/kanto_neighbors.json` は `build/build_neighbors.py` で生成（国土数値情報 行政区域を
+  簡略化した公開GeoJSON）。市区町村の増減や合併があったら再生成してコミットする。
+  ファイルが無い場合、制度詳細の「近くの自治体の「◯◯」」欄は出ないだけで生成は失敗しない。
+- 特集と制度カテゴリの対応は `build_site.py` の `FEATURE_CATS`。特集を追加したら、
+  主題に直接対応するカテゴリがあれば登録する（制度詳細の「あわせて読みたい」と、
+  特集本文末の「お住まいの市区町村を選ぶ」に反映される）。
+- 深掘りガイドはテーマ（slug から導出）→カテゴリ `GUIDE_THEME_CID` で自動対応。

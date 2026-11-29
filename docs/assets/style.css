@@ -654,5 +654,34 @@ header.site.hide{transform:translateY(-100%)}
 /* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
 .doc a{overflow-wrap:anywhere}
 
+/* ── 制度詳細: 近くの自治体の同じ制度 ── */
+.nb-lead{color:var(--muted);font-size:var(--fs-sm);margin:.2rem 0 .7rem}
+table.nbtable{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+.nbtable th,.nbtable td{padding:.55rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.nbtable thead th{font-size:var(--fs-xs);color:var(--muted);font-weight:var(--fw-semi);background:var(--soft)}
+.nbtable tbody th{font-weight:var(--mn-fw);white-space:nowrap}
+.nbtable .c-amt{text-align:right;white-space:nowrap;font-weight:var(--fw-bold)}
+.nbtable .c-amt.na{color:var(--muted);font-weight:var(--fw-normal)}
+.nbtable tr.nb-self{background:color-mix(in srgb,var(--accent) 5%,#fff)}
+.nbtable td a,.nbtable th a{color:var(--accent)}
+.nb-me{display:inline-block;margin-left:.35rem;font-size:var(--fs-xs);color:var(--accent);font-weight:var(--fw-semi)}
+@media(max-width:520px){.nbtable tbody th{white-space:normal}.nbtable th,.nbtable td{padding:.5rem .4rem}}
+
+/* ── 制度詳細: あわせて読みたい（特集・ガイド） ── */
+.rrbox{margin:1rem 0 .4rem;border:1px solid var(--line);border-radius:var(--radius);padding:.75rem .95rem;background:var(--bg)}
+.rrbox strong{display:flex;align-items:center;gap:.35rem;font-size:var(--fs-md)}
+.rrbox ul{list-style:none;margin:.45rem 0 0;padding:0}
+.rrbox li{padding:.4rem 0;border-top:1px dashed var(--line)}
+.rrbox li:first-child{border-top:0}
+.rrbox a{color:var(--accent);font-weight:var(--fw-semi);line-height:1.5}
+.rr-k{display:inline-block;font-style:normal;font-size:var(--fs-xs);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .45rem;margin-right:.4rem;font-weight:var(--fw-normal)}
+
+/* ── 特集・ガイド: お住まいの市区町村を選ぶ ── */
+.mpick{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.85rem 1rem;margin:1.4rem 0}
+.mpick-h{display:flex;align-items:center;gap:.35rem;margin:0 0 .2rem;font-weight:var(--fw-bold)}
+.mpick-d{margin:0 0 .55rem;font-size:var(--fs-sm);color:var(--muted)}
+.mpick-sel{font:inherit;font-size:var(--fs-lg);width:100%;max-width:24em;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.mpick-more{margin:.55rem 0 0;font-size:var(--fs-sm)}
+
 /* ── 都県ページの地域見出し ── */
 .rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}

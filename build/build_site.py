@@ -14,7 +14,7 @@ DB(gov_life_support.sqlite3) から SEO最適化済みの静的HTMLを生成す�
 各ページ: <title>/meta description/canonical/OGP/robots(品質ゲート)/JSON-LD
 (BreadcrumbList, GovernmentService, FAQPage) / 出典リンク / 最終更新日 を出力。
 """
-import sqlite3, os, html, json, re, sys, csv, collections
+import sqlite3, os, html, json, re, sys, csv, collections, math
 
 # 都道府県レジストリ（単一ソース。build/pref_registry.py）。復元(rebuild_db_from_docs)と共有。
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -3079,9 +3079,13 @@ def build_program(m, slug, p, cats, progs=None):
         _facts_zone += (
             f'<p class="offnote">※金額・対象・申請方法は制度改定で変わることがあります。'
             f'最新情報は公式ページや{esc(mn)}の窓口で必ずご確認ください。</p>')
-    _tail_zone = related_programs(m, slug, p, progs) + compare_links(cats, norm_code(m["prefecture_code"]))
+    _tail_zone = (related_programs(m, slug, p, progs) + compare_links(cats, norm_code(m["prefecture_code"]))
+                  + related_reading_html(cats, m["prefecture_code"],
+                                         next((e["slug"] for e in events_of(p["id"])), None)))
+    _nb_zone = nearby_same_programs_html(m, slug, p, cats)
     _zones = [_header_zone, _facts_zone]
     if official_html: _zones.append(official_html)
+    if _nb_zone: _zones.append(_nb_zone)
     if faq_html: _zones.append(faq_html)
     _zones.append(_about_zone)
     _aff = affiliate_html_for_cats(cats)
@@ -3119,6 +3123,199 @@ def compare_links(cats, pref_code=None):
     pn = pref_name(pref_code); hb = hub_base(pref_code)
     a="".join(f'<li><a href="/hikaku{hb}/{cid}/">{esc(pn)}で「{esc(CAT_BY_ID[cid][1])}」を自治体比較 {CHEV_R}</a></li>' for cid in ls)
     return f'<div class="cmpbox"><strong>{ic("bars","hi")}{esc(pn)}の他自治体と比べる</strong><ul>{a}</ul></div>'
+
+
+# ── 回遊導線（第2弾）: 近くの自治体の同じ制度／関連する特集・ガイド／記事からの自治体選択 ──
+# 隣接データ: build/build_neighbors.py が生成する data/kanto_neighbors.json（無ければ近隣欄を出さない）
+NEIGHBORS_JSON = os.path.join(ROOT, "data", "kanto_neighbors.json")
+try:
+    with open(NEIGHBORS_JSON, encoding="utf-8") as _fh:
+        _NB = json.load(_fh)
+except (OSError, ValueError):
+    _NB = {}
+CAT_INDEX = {}      # (municipality_id, cid) -> [program rows]（main の前処理で構築）
+MUNI_BY_KEY = {}    # (都道府県コード, 自治体名) -> municipality row
+
+def build_cat_index():
+    """全自治体の制度をカテゴリ別に索引化（制度詳細の近隣欄・記事の自治体選択で使う）。"""
+    for m in munis:
+        if not muni_slug(m):
+            continue
+        MUNI_BY_KEY[(norm_code(m["prefecture_code"]), m["municipality_name"])] = m
+        for p in programs_of(m["id"]):
+            for cid in classify(p["title"], p["summary"], p["benefit_description"], p["target_description"]):
+                CAT_INDEX.setdefault((m["id"], cid), []).append(p)
+
+def nearby_munis(m, n=8):
+    """境界を接する自治体（重心の近い順）。足りなければ重心が近い自治体で補う（島しょ部など）。"""
+    code = norm_code(m["prefecture_code"]); nm = m["municipality_name"]
+    me = _NB.get(code, {}).get(nm)
+    if not me:
+        return []
+    lat, lon = me["c"]
+    def dist(k):
+        c_, n_ = k.split(":", 1)
+        v = _NB.get(c_, {}).get(n_)
+        return math.hypot(v["c"][0] - lat, (v["c"][1] - lon) * 0.81) if v else 9e9
+    adj = sorted(me["adj"], key=lambda k: (dist(k), k))
+    if len(adj) < n:
+        rest = sorted((f"{c_}:{n_}" for c_, d in _NB.items() for n_ in d
+                       if f"{c_}:{n_}" not in adj and not (c_ == code and n_ == nm)),
+                      key=lambda k: (dist(k), k))
+        adj += rest[:n - len(adj)]
+    out = []
+    for k in adj[:n]:
+        c_, n_ = k.split(":", 1)
+        mm = MUNI_BY_KEY.get((c_, n_))
+        if mm:
+            out.append(mm)
+    return out
+
+def _amt_short(p):
+    amt = amount_of(facts_of(p["id"]))
+    yen = extract_any_yen(amt) if amt else 0
+    return (amount_prefix(amt) + format_sum_yen(yen)) if yen else "—"
+
+def primary_cat(cats):
+    return next((x for x in (cats or []) if x in CAT_BY_ID), None)
+
+def nearby_same_programs_html(m, slug, p, cats):
+    """制度詳細: 近くの自治体の同じカテゴリの制度（金額つき、最大5自治体）。"""
+    cid = primary_cat(cats)
+    if not cid:
+        return ""
+    rows = []
+    for nm in nearby_munis(m):
+        ps = CAT_INDEX.get((nm["id"], cid))
+        if not ps:
+            continue
+        q = ps[0]
+        ns = muni_slug(nm)
+        rows.append((nm, ns, q))
+        if len(rows) >= 5:
+            break
+    if not rows:
+        return ""
+    mn = m["municipality_name"]
+    def tr(name, href_m, title, href_p, amt, me=False):
+        nm_html = f'<a href="{href_m}">{esc(name)}</a>' if href_m else f'{esc(name)}<span class="nb-me">このページ</span>'
+        tt_html = f'<a href="{href_p}">{esc(title)}</a>' if href_p else esc(title)
+        return (('<tr class="nb-self">' if me else '<tr>') + f'<th scope="row">{nm_html}</th>'
+                f'<td>{tt_html}</td><td class="c-amt{"" if amt != "—" else " na"}">{esc(amt)}</td></tr>')
+    body = tr(mn, "", p["title"], "", _amt_short(p), True)
+    body += "".join(tr(nm["municipality_name"], f"{area_base(ns)}/", q["title"],
+                       f"{area_base(ns)}/seido/{q['id']}/", _amt_short(q)) for nm, ns, q in rows)
+    pc = norm_code(m["prefecture_code"])
+    label = CAT_BY_ID[cid][1]
+    return (f'<h2>{ic("compass","hi")}近くの自治体の「{esc(label)}」</h2>'
+            f'<p class="nb-lead">{esc(mn)}と境界を接する自治体などで、同じ分類の制度を並べました。'
+            f'引っ越し先の検討や、制度の手厚さの比較にお使いください（金額は目安）。</p>'
+            f'<div class="tablewrap"><table class="nbtable"><thead><tr><th>自治体</th><th>制度</th>'
+            f'<th class="c-amt">金額の目安</th></tr></thead><tbody>{body}</tbody></table></div>'
+            f'<p class="fmore"><a href="/hikaku{hub_base(pc)}/{cid}/">{CHEV_R} {esc(pref_name(pc))}の全自治体で「{esc(label)}」を比べる</a></p>')
+
+# 特集（/tokushu/）と制度カテゴリの対応（記事の主題に直接対応するもののみ。先頭が主カテゴリ）。
+# "pref" は都県限定の記事（その都県の制度ページにだけ出す）。
+FEATURE_CATS = {
+    "2026-jido-teate":           (["child_teate"], None),
+    "2026-kodomo-teate-chigai":  (["child_teate", "child_fuyou"], None),
+    "2026-jido-fuyo-teate":      (["child_fuyou", "child_hitorioya"], None),
+    "2026-kodomo-iryohi-kanto":  (["child_iryo"], None),
+    "2026-daredemo-tsuen":       (["child_ninkagai", "child_hoiku_gen"], None),
+    "2026-kyushokuhi-mushoka":   (["child_shugaku"], None),
+    "2026-koko-mushoka":         (["child_shogakukin"], None),
+    "2026-tashi-daigaku-mushoka":(["child_shogakukin"], None),
+    "2026-shougaiji-teate":      (["dis_teate"], None),
+    "2026-ninpu-shien-kyufu":    (["preg_gift", "preg_kenshin"], None),
+    "2026-shussan-hoken-tekiyo": (["preg_shussanhi"], None),
+    "2026-tokyo-funin-ranshi":   (["preg_funin"], "13"),
+    "2026-jutaku-shoene":        (["house_eco", "house_reform"], None),
+    "2026-tokyo-solar-chikuden": (["house_eco"], "13"),
+    "2026-reskilling-shien":     (["job_shurou"], None),
+    "2026-koyo-hoken-kaisei":    (["job_shurou"], None),
+    "2026-nenkin-kaisei":        (["job_nenkin"], None),
+    "2026-kogaku-ryoyohi":       (["med_kogaku"], None),
+    "2027-kaigo-hoken-kaisei":   (["eld_kaigo_gen"], None),
+    "2026-hochoki-josei":        (["eld_hochoki"], None),
+}
+# 深掘りガイドのテーマ -> カテゴリ（GUIDE_THEME_DATA に無い給食費のみ補う）
+GUIDE_THEME_CID = {**{k: v["cid"] for k, v in GUIDE_THEME_DATA.items()},
+                   "kyushoku": "child_shugaku", "ninkagai-hojo": "child_ninkagai"}
+
+def guide_theme_of(s):
+    """深掘りガイド slug -> テーマ（県接頭辞と -hikaku を除き、表記ゆれを正準化）。"""
+    for _p in ("saitama-","chiba-","kanagawa-","tokyo-","ibaraki-","tochigi-","gunma-"):
+        if s.startswith(_p): s = s[len(_p):]; break
+    if s.endswith("-hikaku"): s = s[:-7]
+    return (s.replace("kamiomutsu-josei","kamiomutsu")
+             .replace("kyushokuhi","kyushoku")
+             .replace("kodomo-iryohi","kodomo-iryo"))
+
+def related_reading_html(cats, pref_code, ev_slug=None):
+    """制度詳細: 関連する特集・ガイド（カテゴリ一致→その都県版優先、最後に生活場面の基礎ガイド）。"""
+    pc = norm_code(pref_code)
+    cl = [x for x in (cats or []) if x in CAT_BY_ID]
+    items = []
+    for f in SPECIAL_FEATURES:
+        fc, fpref = FEATURE_CATS.get(f["slug"], ([], None))
+        if fpref and fpref != pc:
+            continue
+        if any(x in fc for x in cl):
+            items.append((f'/tokushu/{f["slug"]}/', f["h1"], "特集"))
+    for g in TOPIC_GUIDES:
+        gcid = GUIDE_THEME_CID.get(guide_theme_of(g["slug"]))
+        if gcid in cl and norm_code(g.get("pref") or AGG_PREF) == pc:
+            items.append((f'/guide/{g["slug"]}/', g["h1"], "ガイド"))
+    if not any(k == "ガイド" for _, _, k in items):   # その都県版が無ければ東京版の比較ガイド
+        for g in TOPIC_GUIDES:
+            gcid = GUIDE_THEME_CID.get(guide_theme_of(g["slug"]))
+            if gcid in cl and not g.get("pref"):
+                items.append((f'/guide/{g["slug"]}/', g["h1"], "ガイド")); break
+    ev = (CAT_BY_ID[cl[0]][2] if cl else None) or ev_slug   # 制度カテゴリの生活場面を優先
+    for g in GUIDES_EV:
+        if g[1] == ev:
+            items.append((f"/guide/{g[0]}/", g[2], "基礎知識"))
+    seen = set(); lis = []
+    for u, t, k in items:
+        if u in seen: continue
+        seen.add(u)
+        lis.append(f'<li><a href="{u}"><em class="rr-k">{esc(k)}</em>{esc(t)}</a></li>')
+        if len(lis) >= 4: break
+    if not lis:
+        return ""
+    return (f'<div class="rrbox"><strong>{ic("book","hi")}あわせて読みたい</strong>'
+            f'<ul>{"".join(lis)}</ul></div>')
+
+def muni_picker_html(cid, pref_only=None, heading=None):
+    """特集・ガイド: お住まいの市区町村を選ぶと、その自治体の該当制度ページへ移動する。"""
+    if cid not in CAT_BY_ID:
+        return ""
+    label = CAT_BY_ID[cid][1]
+    groups = []
+    n = 0
+    for code in ["13", "14", "11", "12", "08", "09", "10"]:
+        if pref_only and norm_code(pref_only) != code:
+            continue
+        ms = sorted((m for m in munis if norm_code(m["prefecture_code"]) == code and muni_slug(m)
+                     and CAT_INDEX.get((m["id"], cid))),
+                    key=lambda z: YOMI.get(z["municipality_name"], z["municipality_name"]))
+        if not ms:
+            continue
+        opts = "".join(
+            f'<option value="{area_base(muni_slug(m))}/seido/{CAT_INDEX[(m["id"], cid)][0]["id"]}/">'
+            f'{esc(m["municipality_name"])}</option>' for m in ms)
+        n += len(ms)
+        groups.append(f'<optgroup label="{esc(pref_name(code))}">{opts}</optgroup>')
+    if not groups:
+        return ""
+    h = heading or f"お住まいの市区町村の「{label}」を確認する"
+    pc = norm_code(pref_only) if pref_only else AGG_PREF
+    return (f'<div class="mpick"><p class="mpick-h">{ic("home","hi")}{esc(h)}</p>'
+            f'<p class="mpick-d">掲載中の{n}市区町村から選ぶと、対象・金額・申請方法のページへ移動します。</p>'
+            f'<select class="mpick-sel" aria-label="市区町村を選ぶ" '
+            f'onchange="if(this.value)location.href=this.value"><option value="">市区町村を選ぶ</option>'
+            f'{"".join(groups)}</select>'
+            f'<p class="mpick-more"><a href="/hikaku{hub_base(pc)}/{cid}/">{CHEV_R} 自治体ごとの違いを一覧で比べる</a></p></div>')
 
 # ── 比較ページの独自コメント（数値駆動の「編集メモ」）──────────────────────────
 # 62自治体データから最高/最安/平均・対応状況の差を自然文で要約する。ハブごとに
@@ -4411,7 +4608,9 @@ def build_guides():
                f'<li><a href="/ranking{_hb}/{ev_slug}/">{esc(_scope)}で{esc(ev_name)}の制度がある自治体をみる '+CHEV_R+'</a></li>'
                f'<li><a href="/guide/{ev_guide_slug}/">{esc(ev_name)}の基礎知識ガイド '+CHEV_R+'</a></li>'
                '</ul></div>')
-        body = wrap(f"{article_html}\n{affiliate_html('guide', slug)}{rel}\n{sib_html}\n{faq_html}\n{note}\n")
+        _gcid = GUIDE_THEME_CID.get(guide_theme_of(slug))
+        _pick = muni_picker_html(_gcid, t.get("pref") or AGG_PREF) if _gcid else ""
+        body = wrap(f"{article_html}\n{_pick}\n{affiliate_html('guide', slug)}{rel}\n{sib_html}\n{faq_html}\n{note}\n")
         jsonld = [guide_article_ld(t["h1"], f"/guide/{slug}/")]
         if faq:
             jsonld.append({"@context":"https://schema.org","@type":"FAQPage",
@@ -4495,6 +4694,7 @@ def build_features():
 {photo_figure(_hfn, _halt, css="progphoto arthero", eager=True, base=WEB_BASE, credit=None)}
 {alert}
 {article_html}
+{muni_picker_html(FEATURE_CATS[slug][0][0], FEATURE_CATS[slug][1]) if slug in FEATURE_CATS else ""}
 {feature_data_section(slug)}
 {sources_html}
 {faq_html}
@@ -4701,6 +4901,13 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
         + "".join(_muni_li(m, s, n, c) for m, s, n in rows) + "</ul>"
         for c, rows in _ordered)
     amt_sec = amount_rankings_html(cat_entries)
+    _latest = sorted(SPECIAL_FEATURES, key=lambda f: (f["updated"], f["slug"]), reverse=True)[:4]
+    latest_features_html = "".join(
+        f'<li><a href="/tokushu/{f["slug"]}/">'
+        f'{gcard_thumb((FEATURE_HERO.get(f["slug"]) or ("procedure-kyufukin.jpg",""))[0])}'
+        f'<span class="gtxt"><strong>{esc(f["h1"])}</strong>'
+        f'<span class="pdesc">{esc(f["badge"])}／最終更新 {esc(f["updated"])}</span></span></a></li>'
+        for f in _latest)
     body=f"""
 <section class="hero" aria-labelledby="hero-title">
 <div class="bandin hero-grid">
@@ -4741,10 +4948,17 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
 </section>
 <section class="band band-white">
 <div class="bandin">
-{amt_sec}
+<h2 class="fh">{ic("book","hi")}新着の特集</h2>
+<ul class="cmplist guidegrid">{latest_features_html}</ul>
+<p class="fmore"><a href="/tokushu/">{CHEV_R} 特集をすべて見る</a>　<a href="/guide/">{CHEV_R} くらしの制度ガイド</a></p>
 </div>
 </section>
 <section class="band band-soft">
+<div class="bandin">
+{amt_sec}
+</div>
+</section>
+<section class="band band-white">
 <div class="bandin">
 <h2 class="fh">{ic("bars","hi")}制度ごとに自治体を比べる</h2>
 <p class="lead2">児童手当・産後ケア・高齢者紙おむつ・家賃補助など、同じ制度の金額・対象を市区町村ごとに横断比較できます（東京都62市区町村を中心に、他県は各都県の比較ページから）。</p>
@@ -4949,6 +5163,7 @@ def build_kurashi_data():
 
 # ── 実行 ────────────────────────────────────────────────────────────────────
 def main():
+    build_cat_index()
     score, avg = compute_scores()
     muni_stats=[]; total_prog=0; indexed=0
     muni_stats_by_pref={}   # 都道府県コード -> [(m,slug,制度数)]（県トップ生成用）
@@ -5730,6 +5945,35 @@ header.site.hide{transform:translateY(-100%)}
 
 /* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
 .doc a{overflow-wrap:anywhere}
+
+/* ── 制度詳細: 近くの自治体の同じ制度 ── */
+.nb-lead{color:var(--muted);font-size:var(--fs-sm);margin:.2rem 0 .7rem}
+table.nbtable{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+.nbtable th,.nbtable td{padding:.55rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.nbtable thead th{font-size:var(--fs-xs);color:var(--muted);font-weight:var(--fw-semi);background:var(--soft)}
+.nbtable tbody th{font-weight:var(--mn-fw);white-space:nowrap}
+.nbtable .c-amt{text-align:right;white-space:nowrap;font-weight:var(--fw-bold)}
+.nbtable .c-amt.na{color:var(--muted);font-weight:var(--fw-normal)}
+.nbtable tr.nb-self{background:color-mix(in srgb,var(--accent) 5%,#fff)}
+.nbtable td a,.nbtable th a{color:var(--accent)}
+.nb-me{display:inline-block;margin-left:.35rem;font-size:var(--fs-xs);color:var(--accent);font-weight:var(--fw-semi)}
+@media(max-width:520px){.nbtable tbody th{white-space:normal}.nbtable th,.nbtable td{padding:.5rem .4rem}}
+
+/* ── 制度詳細: あわせて読みたい（特集・ガイド） ── */
+.rrbox{margin:1rem 0 .4rem;border:1px solid var(--line);border-radius:var(--radius);padding:.75rem .95rem;background:var(--bg)}
+.rrbox strong{display:flex;align-items:center;gap:.35rem;font-size:var(--fs-md)}
+.rrbox ul{list-style:none;margin:.45rem 0 0;padding:0}
+.rrbox li{padding:.4rem 0;border-top:1px dashed var(--line)}
+.rrbox li:first-child{border-top:0}
+.rrbox a{color:var(--accent);font-weight:var(--fw-semi);line-height:1.5}
+.rr-k{display:inline-block;font-style:normal;font-size:var(--fs-xs);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .45rem;margin-right:.4rem;font-weight:var(--fw-normal)}
+
+/* ── 特集・ガイド: お住まいの市区町村を選ぶ ── */
+.mpick{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.85rem 1rem;margin:1.4rem 0}
+.mpick-h{display:flex;align-items:center;gap:.35rem;margin:0 0 .2rem;font-weight:var(--fw-bold)}
+.mpick-d{margin:0 0 .55rem;font-size:var(--fs-sm);color:var(--muted)}
+.mpick-sel{font:inherit;font-size:var(--fs-lg);width:100%;max-width:24em;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.mpick-more{margin:.55rem 0 0;font-size:var(--fs-sm)}
 
 /* ── 都県ページの地域見出し ── */
 .rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}
