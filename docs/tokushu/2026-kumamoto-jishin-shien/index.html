@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>令和8年熊本地震で使える給付・補助・支援制度まとめ（2026年）</h1>
 <p class="lead">令和8年熊本地震（2026年7月28日）の被災者向けに、国・県・市町村が用意する給付金・補助・支援制度を整理しました。金額の大きい支援の多くは既存の法律を今回の災害に適用したもので、まずは市町村での罹災証明書の申請が出発点になります。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">まず知っておきたい「激甚災害・特定非常災害」の指定</a></li><li><a href="#sec-2">住まいの再建：被災者生活再建支援金（最大300万円）</a></li><li><a href="#sec-3">亡くなった方・重い障害が残った方への見舞金</a></li><li><a href="#sec-4">自治体独自の災害見舞金（例：熊本市）</a></li><li><a href="#sec-5">住まいの応急対応：応急修理・仮設住宅・貸付</a></li><li><a href="#sec-6">事業者向け：今回の被災に合わせて発動された特例</a></li><li><a href="#sec-7">税・保険料・公共料金の減免</a></li><li><a href="#sec-8">義援金・寄付による見舞金</a></li><li><a href="#sec-9">出典（公式情報）</a></li><li><a href="#sec-10">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/procedure-genkin-satsutaba.jpg" alt="生活再建支援金などの現金給付" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/procedure-genkin-satsutaba-480.webp 480w, /assets/photos/web/w/procedure-genkin-satsutaba-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/procedure-genkin-satsutaba.jpg" alt="生活再建支援金などの現金給付" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-08-27</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">まず知っておきたい「激甚災害・特定非常災害」の指定</h2>
 <p>令和8年熊本地震（2026年7月28日発生、マグニチュード7.1、宇城市・氷川町で最大震度7）を受け、政府は2026年8月7日に本災害を<strong>激甚災害</strong>に指定し、あわせて<strong>特定非常災害</strong>にも指定しました。激甚災害の指定により、住宅・農地・中小企業などの復旧に対する国庫補助率が引き上げられます。特定非常災害の指定により、運転免許や在留期間などの各種期限の延長、債務者の免責に関する特例などが発動します。</p>
@@ -140,5 +141,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

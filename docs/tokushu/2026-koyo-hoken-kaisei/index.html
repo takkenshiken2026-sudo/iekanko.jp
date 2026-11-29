@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>雇用保険・失業給付の2025年改正をわかりやすく｜自己都合の給付制限短縮・高年齢雇用継続給付の縮小</h1>
 <p class="lead">退職や学び直しに関わる雇用保険（失業給付など）が2025年に見直されました。自己都合退職の給付制限の短縮、学び直し支援の拡充、定年後の高年齢雇用継続給付の縮小など、退職・転職・リスキリングを考える人に関わる変更点を整理します。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">2025年の雇用保険改正で「退職・再就職」のルールが変わった</a></li><li><a href="#sec-2">自己都合退職：給付制限が「2か月→1か月」に短縮</a></li><li><a href="#sec-3">定年後の「高年齢雇用継続給付」は縮小</a></li><li><a href="#sec-4">学び直し（リスキリング）の支援は拡充</a></li><li><a href="#sec-5">そのほかの見直し</a></li><li><a href="#sec-6">退職・失業にまつわる制度を確認する</a></li><li><a href="#sec-7">出典（公式情報）</a></li><li><a href="#sec-8">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/job-shurou.jpg" alt="職業訓練・学び直しの様子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/job-shurou-480.webp 480w, /assets/photos/web/w/job-shurou-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/job-shurou.jpg" alt="職業訓練・学び直しの様子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-15</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">2025年の雇用保険改正で「退職・再就職」のルールが変わった</h2>
 <p>会社を辞めるとき・学び直すときに関わる雇用保険（失業給付など）が、2025年の改正で見直されました。とくに<strong>自己都合で退職したときの給付制限（待機）の短縮</strong>や、<strong>学び直し（リスキリング）への支援拡充</strong>が大きな変更点です。退職や転職を考える人、定年後も働く人に影響します。</p>
@@ -111,5 +112,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

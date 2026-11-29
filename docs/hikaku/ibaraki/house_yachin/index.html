@@ -53,6 +53,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>茨城県の家賃補助(若年・子育て・勤労者)を自治体で比較</h1>
 <p class="lead">茨城県42自治体の「家賃補助(若年・子育て・勤労者)」を横断比較しています（掲載 3自治体・各制度に出典/最終確認日つき）。うち3自治体は具体的な支給額・助成額を掲載しています。金額の記載がある自治体を上に表示しています。</p>
 </div>
-<figure class="evphoto"><img src="/assets/photos/cropped/house-rent.jpg" alt="賃貸借契約書と鍵" width="960" height="640" loading="lazy" decoding="async"></figure>
+<figure class="evphoto"><picture><source type="image/webp" srcset="/assets/photos/cropped/w/house-rent-480.webp 480w, /assets/photos/cropped/w/house-rent-960.webp 960w" sizes="(max-width: 760px) 100vw, 480px"><img src="/assets/photos/cropped/house-rent.jpg" alt="賃貸借契約書と鍵" width="960" height="640" loading="lazy" decoding="async"></picture></figure>
 </div>
 
 <aside class="prbox prbox-banner" aria-label="広告"><span class="badge">PR</span><strong class="prtitle">引越し見積・手配</strong><p class="prlead">家賃補助の比較とあわせて、転居時の引越し費用も早めに見積もっておくと安心です。</p><p class="prmedia"><a href="https://px.a8.net/svt/ejp?a8mat=4B8B4Q+C2MSQA+4HN6+TTDZ5" target="_blank" rel="sponsored noopener noreferrer"><img src="https://www28.a8.net/svt/bgt?aid=260728154730&amp;wid=017&amp;eno=01&amp;mid=s00000020949005008000&amp;mc=1" width="300" height="250" alt="ハコブの引越し見積バナー" loading="lazy" decoding="async"></a></p><p class="prcta"><a href="https://px.a8.net/svt/ejp?a8mat=4B8B4Q+C2MSQA+4HN6+TTDZ5" target="_blank" rel="sponsored noopener noreferrer">引越し費用の見積を取る</a></p><img class="prpixel" src="https://www10.a8.net/0.gif?a8mat=4B8B4Q+C2MSQA+4HN6+TTDZ5" width="1" height="1" alt="" loading="lazy" decoding="async"></aside>
@@ -92,5 +93,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>こども誰でも通園制度とは？ 2026年4月から全国で本格実施｜対象・料金・一時預かりとの違い</h1>
 <p class="lead">保護者が働いていなくても乳幼児を時間単位で預けられる「こども誰でも通園制度」が、2026年4月から全国で本格実施されました。対象年齢や利用できる時間、料金、一時預かりとの違い、自治体ごとに異なる運用のポイントを整理します。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">「こども誰でも通園制度」とは？ 2026年4月から全国で本格実施</a></li><li><a href="#sec-2">一時預かり・保育園の入園とどう違う？</a></li><li><a href="#sec-3">対象・時間・料金の基本（国の標準）</a></li><li><a href="#sec-4">自治体ごとに違うところ（上乗せ・実施園・予約）</a></li><li><a href="#sec-5">利用するには</a></li><li><a href="#sec-6">自治体で差が出る「上乗せ支援」を比べる</a></li><li><a href="#sec-7">出典（公式情報）</a></li><li><a href="#sec-8">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/child-hoiku.jpg" alt="保育室で過ごす乳幼児" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/child-hoiku-480.webp 480w, /assets/photos/web/w/child-hoiku-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/child-hoiku.jpg" alt="保育室で過ごす乳幼児" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-12</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">「こども誰でも通園制度」とは？ 2026年4月から全国で本格実施</h2>
 <p>こども誰でも通園制度は、保育所などに通っていない乳幼児を、<strong>保護者が働いているかどうかに関係なく</strong>、時間単位で預けられる新しい仕組みです。試行事業を経て、<strong>2026年4月（令和8年度）から全国で本格実施</strong>となりました。「保育園に入れるほどではないが、たまに子どもを預けて休みたい・用事を済ませたい」「子どもに集団の経験をさせたい」といった家庭が使えるのが特徴です。</p>
@@ -115,5 +116,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

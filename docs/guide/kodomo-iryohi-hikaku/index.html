@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <p class="docmeta"><span class="dchip"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.6 2.6L16 9.5"/></svg>公式情報の出典つき</span><span class="dchip">各制度に最終確認日を明記</span></p>
 <p class="lead">東京都では子どもの通院・入院にかかる医療費の多くが助成され、「子どもの医療費はほぼ無料」と言われます。ただし“どこまで無料か”は住んでいる区市町村で違います。対象年齢・所得制限・通院時の自己負担という3つのポイントで、実際にどんな差が生まれているのかを、公式ページの記載をもとに整理しました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">データで見る東京都の子ども・乳幼児医療費助成（収録62自治体）</a></li><li><a href="#sec-2">東京の子ども医療費助成は「3つの医療証」でできている</a></li><li><a href="#sec-3">「無料」の中身を分ける3つのポイント</a></li><li><a href="#sec-4">実例：同じ「高校生まで対象」でも負担は違う</a></li><li><a href="#sec-5">医療証の申請と、引っ越し・里帰りで気をつけること</a></li><li><a href="#sec-6">お住まいの自治体の最新内容を確かめるには</a></li><li><a href="#sec-7">出典（各自治体の公式ページ）</a></li><li><a href="#sec-8">子育ての制度を自治体で比べる</a></li><li><a href="#sec-9">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/child-clinic.jpg" alt="小児科の待合室" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/child-clinic-480.webp 480w, /assets/photos/web/w/child-clinic-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/child-clinic.jpg" alt="小児科の待合室" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <h2 id="sec-1">データで見る東京都の子ども・乳幼児医療費助成（収録62自治体）</h2><p class="keypoint">東京都で「子ども・乳幼児医療費助成」にあたる制度を当サイトが収録しているのは<strong>62自治体</strong>（東京都全62自治体中）。同じ制度名でも、対象・上限額・受け取り方は自治体ごとに異なります。</p><p><a href="/hikaku/child_iryo/">東京都の62自治体の子ども・乳幼児医療費助成を金額・対象で比較する <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></p>
 
 <h2 id="sec-2">東京の子ども医療費助成は「3つの医療証」でできている</h2>
@@ -127,5 +128,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

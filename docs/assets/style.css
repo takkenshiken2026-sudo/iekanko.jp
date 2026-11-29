@@ -609,3 +609,50 @@ dl.facts.livgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px
 .ostrip a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .totop{margin:0 0 .6rem;text-align:right}
 .totop a{color:var(--muted);font-size:var(--fs-sm)}
+
+/* ── 写真の軽量版（<picture>）: 既存の img 指定をそのまま効かせる ── */
+picture{display:contents}
+
+/* ── 見出し部分: 検索ボタン／スマホは1行メニュー＋下スクロールで隠す ── */
+.hsrch{display:inline-flex;align-items:center;gap:.3rem;order:3;color:var(--fg);font-weight:var(--fw-semi);font-size:var(--fs-md);padding:.34rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.hsrch:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+header.site{transition:transform .2s ease}
+header.site.hide{transform:translateY(-100%)}
+@media(max-width:760px){
+ .hbar{flex-wrap:wrap;row-gap:.25rem}
+ .brand{order:1}
+ .hsrch{order:2;margin-left:auto;padding:.26rem .65rem;font-size:var(--fs-sm)}
+ .gnav{order:3;flex:1 1 100%;flex-wrap:nowrap;margin:0 -.8rem;padding:0 .8rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .gnav::-webkit-scrollbar{display:none}
+ .gnav a{white-space:nowrap;flex:none}
+ .gnav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){header.site{transition:none}}
+
+/* ── 制度詳細: この制度の要点 ── */
+.keybox{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.8rem .95rem .7rem;margin:.2rem 0 1rem}
+.kb-h{margin:0 0 .4rem;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--accent)}
+.kb-list{list-style:none;margin:0;padding:0}
+.kb-list li{display:flex;gap:.7rem;padding:.32rem 0;border-top:1px dashed var(--line);line-height:1.55}
+.kb-list li:first-child{border-top:0}
+.kb-k{flex:0 0 5.2em;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--muted);padding-top:.08rem}
+.kb-v{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.kb-amt .kb-v{font-size:1.12rem;font-weight:var(--fw-bold);color:var(--fg)}
+.kb-acts{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0 .2rem}
+.kbtn{display:inline-flex;align-items:center;gap:.35rem;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--accent);background:#fff;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:var(--radius);padding:.45rem .75rem;line-height:1.35}
+.kbtn:hover{text-decoration:none;border-color:var(--accent)}
+.kbtn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.kbtn-main:hover{color:#fff;background:color-mix(in srgb,var(--accent) 88%,#000)}
+.kbi{width:1.05em;height:1.05em;flex:none}
+.kb-note{margin:.35rem 0 0;font-size:var(--fs-xs);color:var(--muted)}
+@media(max-width:640px){
+ .program .area-head .progphoto{display:none}
+ .kb-app{display:none!important}
+ .kbtn{flex:1 1 100%;justify-content:center;padding:.6rem .75rem}
+}
+
+/* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
+.doc a{overflow-wrap:anywhere}
+
+/* ── 都県ページの地域見出し ── */
+.rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}

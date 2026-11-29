@@ -78,3 +78,20 @@ bash build/refresh_stats.sh
 - 相場・駅データ（相場グラフ等）は別DB `data/reinfolib_tokyo.db`（リポジトリ同梱）から生成。
 - 復元DBは公開情報のみで構成されるため内部の審査用データは含まない。恒久的に手元DBを
   正としたい場合は、`.gitignore` に `!gov_life_support.sqlite3` の例外を足してコミットも可能。
+
+## 写真を追加・差し替えたとき（軽量WebP）
+`docs/assets/photos/cropped/` または `web/` の写真を追加・差し替えたら、再生成の前に
+軽量版（WebP・幅480/960）を作ってコミットする。生成済みのものは自動で飛ばす（冪等）。
+
+```bash
+python3 build/make_webp.py
+PYTHONHASHSEED=0 python3 build/build_site.py
+```
+
+`build_site.py` は `<dir>/w/<名前>-480.webp` と `-960.webp` が両方ある写真だけ
+`<picture>` で WebP を出し分ける。無い写真は従来どおり JPEG のみ（表示は崩れない）。
+
+## 制度詳細ページの「この制度の要点」枠（keybox）について
+要点枠は復元パーサ（rebuild_db_from_docs.py）に拾われないよう、`class="fact"`・`<dt>`・
+`class="offbtn"`・`class="badge"`・`<h2>` を使っていない。要点枠を改修するときもこの制約を守り、
+必ず `bash build/verify.sh` を通すこと。

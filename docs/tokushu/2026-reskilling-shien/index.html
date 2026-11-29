@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>リスキリング（学び直し）に使える給付・助成2026｜個人は最大80%、企業向けも拡充</h1>
 <p class="lead">スキルを身につけ直す「リスキリング」への公的支援が拡充されています。個人が使う教育訓練給付と、企業が従業員の訓練費に使う人材開発支援助成金の2本柱を、給付率や申請の注意点まで整理しました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">学び直し支援は「個人向け」と「企業向け」の2本柱</a></li><li><a href="#sec-2">個人向け：教育訓練給付金（2024年10月に拡充）</a></li><li><a href="#sec-3">企業向け：人材開発支援助成金（2026年3月に大幅拡充）</a></li><li><a href="#sec-4">申請の前に確認したいこと</a></li><li><a href="#sec-5">出典（公式情報）</a></li><li><a href="#sec-6">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/job-shurou.jpg" alt="職業訓練・学び直しの様子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/job-shurou-480.webp 480w, /assets/photos/web/w/job-shurou-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/job-shurou.jpg" alt="職業訓練・学び直しの様子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-08-27</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">学び直し支援は「個人向け」と「企業向け」の2本柱</h2>
 <p>物価高や人手不足を背景に、スキルを身につけ直す「リスキリング（学び直し）」への公的支援が拡充されています。大きく分けて、<strong>個人が使う「教育訓練給付」</strong>と、<strong>企業が従業員の訓練費用に使う「人材開発支援助成金」</strong>の2つがあります。</p>
@@ -115,5 +116,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

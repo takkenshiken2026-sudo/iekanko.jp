@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>東京都の太陽光・蓄電池・V2H補助（令和8年度）｜単価と上限、申請時期のまとめ</h1>
 <p class="lead">電気代高騰と防災の観点で関心が高い、家庭用の太陽光発電・蓄電池・V2H。東京都の令和8年度補助は全国でも手厚い水準です。補助単価・上限、申請の時期、予算上限による早期終了の注意点までまとめました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">全国トップ級に手厚い東京都の設置補助（令和8年度）</a></li><li><a href="#sec-2">いくらもらえる？（目安）</a></li><li><a href="#sec-3">対象・申請時期の注意</a></li><li><a href="#sec-4">出典（公式情報）</a></li><li><a href="#sec-5">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/house-solar.jpg" alt="住宅の太陽光パネルと蓄電池" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/house-solar-480.webp 480w, /assets/photos/web/w/house-solar-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/house-solar.jpg" alt="住宅の太陽光パネルと蓄電池" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-08-27</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">全国トップ級に手厚い東京都の設置補助（令和8年度）</h2>
 <p>電気代の高騰と防災意識の高まりを背景に、家庭用の太陽光発電・蓄電池を設置する世帯への補助が注目されています。東京都（クール・ネット東京）の令和8年度（2026年度）補助は、全国的に見ても手厚い水準です。</p>
@@ -109,5 +110,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

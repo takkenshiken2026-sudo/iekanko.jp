@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>障害のある子の手当｜特別児童扶養手当・障害児福祉手当の金額・対象・所得制限をわかりやすく</h1>
 <p class="lead">障害のある子を支える国の手当には、養育する人への『特別児童扶養手当』と、重度の障害がある子ども本人への『障害児福祉手当』があります。対象や金額、両方を同時に受け取れるか、あわせて確認したい医療費助成までを、公式情報をもとに整理します。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">障害のある子に関わる2つの手当</a></li><li><a href="#sec-2">特別児童扶養手当（養育する人への手当）</a></li><li><a href="#sec-3">障害児福祉手当（重度の本人への手当）</a></li><li><a href="#sec-4">2つの手当は併せて受けられる</a></li><li><a href="#sec-5">あわせて確認したい医療・自治体の制度</a></li><li><a href="#sec-6">自治体で差が出る「上乗せ支援」を比べる</a></li><li><a href="#sec-7">出典（公式情報）</a></li><li><a href="#sec-8">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/dis-teate-consult.jpg" alt="障害のある子の手当の相談窓口" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/dis-teate-consult-480.webp 480w, /assets/photos/web/w/dis-teate-consult-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/dis-teate-consult.jpg" alt="障害のある子の手当の相談窓口" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-15</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">障害のある子に関わる2つの手当</h2>
 <p>障害のある子どもを支える国の手当には、大きく2つがあります。<strong>特別児童扶養手当</strong>（障害のある子を<strong>養育する人</strong>への手当）と、<strong>障害児福祉手当</strong>（重度の障害がある<strong>子ども本人</strong>への手当）です。対象や金額が異なり、<strong>条件を満たせば両方を同時に受け取れます</strong>。それぞれの内容を整理します。</p>
@@ -117,5 +118,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

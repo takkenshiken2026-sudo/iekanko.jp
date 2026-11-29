@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>年金制度改正2025をわかりやすく｜在職老齢年金の見直し（50万→62万）・社会保険の適用拡大・遺族年金</h1>
 <p class="lead">2025年に成立した年金制度改正法で、働きながら年金を受け取る人や、これからの保険料・年金額に関わる見直しが2026年度以降に段階的に施行されます。在職老齢年金の見直し、社会保険の適用拡大、賃金上限の引き上げ、遺族年金の見直しを整理します。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">2025年成立の年金制度改正で、何が・いつ変わる？</a></li><li><a href="#sec-2">在職老齢年金：基準額を「50万円→62万円」に引き上げ（2026年4月〜）</a></li><li><a href="#sec-3">社会保険（厚生年金・健康保険）の加入拡大</a></li><li><a href="#sec-4">保険料・年金額の計算に使う賃金上限の引き上げ</a></li><li><a href="#sec-5">遺族年金の見直し（2028年度〜）</a></li><li><a href="#sec-6">自分に関わる部分を確認するには</a></li><li><a href="#sec-7">出典（公式情報）</a></li><li><a href="#sec-8">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/procedure-mynumber.jpg" alt="マイナンバーカードと手続き" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/procedure-mynumber-480.webp 480w, /assets/photos/web/w/procedure-mynumber-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/procedure-mynumber.jpg" alt="マイナンバーカードと手続き" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-15</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">2025年成立の年金制度改正で、何が・いつ変わる？</h2>
 <p>2025年に成立した年金制度改正法で、働きながら年金を受け取る人や、これからの保険料・年金額に関わる見直しが、2026年度以降に段階的に施行されます。施行時期は項目ごとに異なります。主なものを整理します。</p>
@@ -119,5 +120,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <p class="docmeta"><span class="dchip"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.6 2.6L16 9.5"/></svg>公式情報の出典つき</span><span class="dchip">各制度に最終確認日を明記</span></p>
 <p class="lead">認可保育所に入れなかったときや、時間・立地の都合で認証保育所・認可外保育施設を使うとき、多くの区市町村が保育料の一部を補助しています。ただし補助の上限額は自治体でかなり違い、同じ0〜2歳児クラスでも月額の上限に差があります。公式ページの記載をもとに、認可外・認証保育の補助の基本と自治体差を整理しました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">「無償化」と「自治体の上乗せ補助」は別もの</a></li><li><a href="#sec-2">0〜2歳児クラスは「月8万円上限」が一つの目安</a></li><li><a href="#sec-3">自治体で差が出るポイント</a></li><li><a href="#sec-4">確認のしかた</a></li><li><a href="#sec-5">子育ての制度を自治体で比べる</a></li><li><a href="#sec-6">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/child-baby-gear.jpg" alt="ベビー用品売り場" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/child-baby-gear-480.webp 480w, /assets/photos/web/w/child-baby-gear-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/child-baby-gear.jpg" alt="ベビー用品売り場" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 
 <h2 id="sec-1">「無償化」と「自治体の上乗せ補助」は別もの</h2>
 <p>認可外保育施設等の保育料は、国の幼児教育・保育の無償化（施設等利用給付）によって、3〜5歳児クラスと住民税非課税世帯の0〜2歳児クラスが対象になります。ただし無償化には月額の上限（3〜5歳は37,000円、非課税0〜2歳は42,000円）があり、これを超えた分や、課税世帯の0〜2歳児クラスは対象外です。</p>
@@ -112,5 +113,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

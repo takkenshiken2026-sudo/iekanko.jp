@@ -1498,20 +1498,38 @@ def photo_for_cats(cats, ev=None):
                 return EV_PHOTO[e]
     return EV_PHOTO.get(ev) or ("procedure-kyufukin.jpg", "給付金の案内")
 
+WEBP_WIDTHS = (480, 960)
+def webp_source(base, fn, sizes):
+    """build/make_webp.py が生成した軽量WebP（<base>/w/<stem>-<幅>.webp）があれば
+    <source> を返す。無ければ空文字（従来どおりJPEGのみ＝表示は変わらない）。"""
+    stem = os.path.splitext(fn)[0]
+    rel = [f"{base}/w/{stem}-{w}.webp" for w in WEBP_WIDTHS]
+    if not all(os.path.exists(os.path.join(OUT, r.lstrip("/"))) for r in rel):
+        return ""
+    srcset = ", ".join(f"{r} {w}w" for r, w in zip(rel, WEBP_WIDTHS))
+    return f'<source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
+
+def picture(base, fn, img_attrs, sizes):
+    src = webp_source(base, fn, sizes)
+    img = f'<img src="{base}/{fn}" {img_attrs}>'
+    return f'<picture>{src}{img}</picture>' if src else img
+
 def photo_figure(fn, alt, css="progphoto", eager=False, base=None, credit=None):
     load = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
     b = base or PHOTO_BASE
     cap = (f'<figcaption class="photocredit">写真: {esc(credit)}</figcaption>'
            if credit else '')
     return (f'<figure class="{css}">'
-            f'<img src="{b}/{fn}" alt="{esc(alt)}" '
-            f'width="960" height="640" {load} decoding="async">'
-            f'{cap}</figure>')
+            + picture(b, fn, f'alt="{esc(alt)}" width="960" height="640" {load} decoding="async"',
+                      "(max-width: 760px) 100vw, 760px" if "arthero" in css else "(max-width: 760px) 100vw, 480px")
+            + f'{cap}</figure>')
 
 def gcard_thumb(fn, alt=""):
     """一覧カード上部のサムネ画像（ネット収集のヒーロー画像 WEB_BASE から）。"""
-    return (f'<span class="gthumb"><img src="{WEB_BASE}/{fn}" alt="{esc(alt)}" '
-            f'width="320" height="180" loading="lazy" decoding="async"></span>')
+    return ('<span class="gthumb">'
+            + picture(WEB_BASE, fn, f'alt="{esc(alt)}" width="320" height="180" loading="lazy" decoding="async"',
+                      "(max-width: 640px) 100vw, 360px")
+            + '</span>')
 
 # ── 深掘りガイド・特集のヒーロー画像（cropped/ の雰囲気写真を流用。(ファイル名, alt)）──
 GUIDE_HERO = {
@@ -2401,6 +2419,7 @@ def page(*, path, title, description, canonical, jsonld=None, robots="index,foll
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">{esc(SITE_SHORT)}</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -2420,7 +2439,10 @@ def page(*, path, title, description, canonical, jsonld=None, robots="index,foll
 </nav>
 <p class="copy">© {ESTABLISHED} {esc(SITE_SHORT)}（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){{var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;}});</script>
+<script>document.addEventListener("click",function(e){{var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;}});
+(function(){{var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){{if(tk)return;tk=true;requestAnimationFrame(function(){{var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;}});}},{{passive:true}});
+h.addEventListener("focusin",function(){{h.classList.remove("hide");}});}})();</script>
 </body></html>"""
     write(path, doc)
 
@@ -2463,8 +2485,6 @@ def pref_crumb(m):
     """パンくずの都道府県レベル。基準県(東京)は従来どおり県を挟まず（差分ゼロ）、
     他県は「トップ > <県> > <自治体>」として県トップ /area/<県>/ へリンクする。"""
     code = norm_code(m["prefecture_code"])
-    if code == AGG_PREF:
-        return []
     return [(pref_name(code), f"/area/{pref_slug(code)}/")]
 
 # 都道府県コード -> その県の自治体数（比較ハブ等の「◯◯自治体」表示に使用）。
@@ -2935,6 +2955,51 @@ def faq_table_html(faq):
             f'<thead><tr><th>質問</th><th>回答</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>')
 
+def program_keybox(fm, mn, slug, official, cats, pref_code, n_progs):
+    """制度詳細の冒頭に置く「この制度の要点」枠（金額・対象・期限・申請）と次の行動ボタン。
+    スマホの最初の画面で要点が分かり、公式ページ／他自治体比較／同じ自治体の他制度へ進めるようにする。
+    ※復元パーサ(rebuild_db_from_docs.py)の FACT_RE / OFFICIAL_SEC_RE / BADGE_RE に掛からないよう、
+      class="fact"・<dt>・class="offbtn"・class="badge"・<h2> は使わない。"""
+    c = _fact_clean
+    def _short(v, n=90):
+        v = c(v)
+        return v if len(v) <= n else v[:n].rstrip() + "…"
+    rows = []
+    amt = fm.get("支給額・助成額")
+    ben = fm.get("内容・給付") or fm.get("支援内容") or fm.get("サービス内容")
+    if amt:
+        rows.append(("金額の目安", _short(amt), "kb-amt"))
+    elif ben:
+        rows.append(("支援内容", _short(ben), ""))
+    tgt = fm.get("対象者") or fm.get("対象の詳細")
+    if tgt:
+        rows.append(("対象", _short(tgt, 56), ""))
+    ddl = fm.get("申請期限")
+    if ddl:
+        rows.append(("申請期限", _short(ddl, 60), ""))
+    app = fm.get("申請方法") or fm.get("窓口")
+    if app:
+        rows.append(("申請", _short(app, 36), "kb-app"))
+    if not rows:
+        return ""
+    lis = "".join(
+        (f'<li class="{hl}">' if hl else '<li>') + f'<span class="kb-k">{esc(k)}</span>'
+        f'<span class="kb-v">{esc(v)}</span></li>' for k, v, hl in rows)
+    acts = []
+    if official:
+        acts.append(f'<a class="kbtn kbtn-main" href="{esc(official)}" target="_blank" rel="nofollow noopener">'
+                    f'{ic("external","kbi")}公式ページで申請方法を確認</a>')
+    cl = [x for x in (cats or []) if x in CAT_BY_ID]
+    if cl:
+        hb = hub_base(norm_code(pref_code or AGG_PREF))
+        acts.append(f'<a class="kbtn" href="/hikaku{hb}/{cl[0]}/">{ic("bars","kbi")}他の自治体と金額を比べる</a>')
+    if n_progs and n_progs > 1:
+        acts.append(f'<a class="kbtn" href="{area_base(slug)}/">{ic("link","kbi")}{esc(mn)}のほかの制度（{n_progs - 1}件）</a>')
+    return (f'<section class="keybox" aria-label="この制度の要点"><p class="kb-h">この制度の要点</p>'
+            f'<ul class="kb-list">{lis}</ul>'
+            + (f'<p class="kb-acts">{"".join(acts)}</p>' if acts else "")
+            + '<p class="kb-note">詳しい条件・出典は下の「制度の内容」をご確認ください。</p></section>')
+
 def build_program(m, slug, p, cats, progs=None):
     facts = facts_of(p["id"])
     idx = gate_index(p, facts)
@@ -3002,6 +3067,7 @@ def build_program(m, slug, p, cats, progs=None):
         f'<span class="badge">{esc(ptype)}</span>'
         f'<h1>{esc(h1)}</h1>{summary_html}'
         f'<p class="meta">最終確認日: <time>{esc(p["last_verified_at"] or "—")}</time> ／ 対象自治体: <a href="{area_base(slug)}/">{esc(mn)}</a></p>'
+        f'{program_keybox(fm, mn, slug, official, cats, m["prefecture_code"], len(progs or []))}'
         f'</div>'
         f'{photo_figure(_photo_fn, _photo_alt, "progphoto")}'
         f'</div>{trustbar}')
@@ -3014,9 +3080,10 @@ def build_program(m, slug, p, cats, progs=None):
             f'<p class="offnote">※金額・対象・申請方法は制度改定で変わることがあります。'
             f'最新情報は公式ページや{esc(mn)}の窓口で必ずご確認ください。</p>')
     _tail_zone = related_programs(m, slug, p, progs) + compare_links(cats, norm_code(m["prefecture_code"]))
-    _zones = [_header_zone, _about_zone, _facts_zone]
-    if faq_html: _zones.append(faq_html)
+    _zones = [_header_zone, _facts_zone]
     if official_html: _zones.append(official_html)
+    if faq_html: _zones.append(faq_html)
+    _zones.append(_about_zone)
     _aff = affiliate_html_for_cats(cats)
     if _aff: _zones.append(_aff)
     if _tail_zone.strip(): _zones.append(_tail_zone)
@@ -3635,7 +3702,7 @@ def purpose_cards_html(score):
         top_note += "）"
         fn, alt = EV_PHOTO[ev]
         cards.append(f'<a class="pcard" href="/ranking/{ev}/" style="--pc:{color}">'
-            f'<span class="pimg"><img src="{PHOTO_BASE}/{fn}" alt="" width="320" height="200" loading="lazy" decoding="async"></span>'
+            f'<span class="pimg">' + picture(PHOTO_BASE, fn, 'alt="" width="320" height="200" loading="lazy" decoding="async"', "(max-width: 640px) 100vw, 360px") + '</span>'
             f'<span class="ptxt">'
             f'<span class="ptitle"><span class="pic">{icon_svg(ev)}</span><strong>{esc(persona)}</strong></span>'
             f'<span class="pdesc">{esc(ev_name)}の制度がある自治体をみる</span>'
@@ -4352,7 +4419,7 @@ def build_guides():
                 "acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]})
         bc = [("トップ","/"),("くらしの制度ガイド","/guide/")]
         if ev_name:
-            bc.append((ev_name,f"/guide/{ev_slug}/"))
+            bc.append((ev_name,f"/guide/{ev_guide_slug}/"))
         bc.append((t["h1"],None))
         page(path=f"/guide/{slug}/index.html",
              title=f'{t["title"]}｜{SITE_SHORT}',
@@ -4455,9 +4522,17 @@ def build_area_pref(code, stats):
     _tj = {"special_ward":"区","city":"市","town":"町","village":"村"}
     rows = sorted(stats, key=lambda x: (YOMI.get(x[0]["municipality_name"], x[0]["municipality_name"]), x[1]))
     n_muni = len(rows)
-    grid = '<ul class="mgrid">' + "".join(
-        f'<li><a href="{area_base(s)}/">{esc(m["municipality_name"])}</a><span>{n}件</span></li>'
-        for m, s, n in rows) + '</ul>'
+    def _grid(rs):
+        return '<ul class="mgrid">' + "".join(
+            f'<li><a href="{area_base(s)}/">{esc(m["municipality_name"])}</a><span>{n}件</span></li>'
+            for m, s, n in rs) + '</ul>'
+    if code == AGG_PREF:   # 東京は 23区／多摩／島しょ に分けて探しやすくする
+        _rg = {"ku": "東京23区", "tama": "多摩地域（26市・西多摩）", "island": "島しょ部"}
+        grid = "".join(
+            f'<h3 class="rgh">{_rg[k]}</h3>' + _grid([r for r in rows if region_of(r[0]["municipality_name"]) == k])
+            for k in _rg if any(region_of(r[0]["municipality_name"]) == k for r in rows))
+    else:
+        grid = _grid(rows)
     il = {"@context":"https://schema.org","@type":"ItemList",
           "itemListElement":[{"@type":"ListItem","position":i+1,
             "name":m["municipality_name"],"url":f"{BASE_URL}{area_base(s)}/"}
@@ -4475,14 +4550,127 @@ def build_area_pref(code, stats):
 </div></div>
 <h2 class="fh">市区町村から探す（{esc(pname)}）</h2>
 {grid}
-<p class="fmore"><a href="/ranking/{pslug}/">{CHEV_R} {esc(pname)}のランキング（制度が手厚い自治体）</a>　<a href="/hikaku/{pslug}/">{CHEV_R} {esc(pname)}の制度カテゴリ比較</a></p>
+<p class="fmore"><a href="/ranking{hub_base(code)}/">{CHEV_R} {esc(pname)}のランキング（制度が手厚い自治体）</a>　<a href="/hikaku{hub_base(code)}/">{CHEV_R} {esc(pname)}の制度カテゴリ比較</a></p>
 </div>
 </section>"""
     page(path=url + "index.html", title=title, description=desc, canonical=url,
          jsonld=[il], breadcrumb=[("トップ","/"),(pname,None)], body=body)
+    sitemap_urls.append((url, "0.7"))
 
 
 # ── トップ ──────────────────────────────────────────────────────────────────
+# トップ／検索ページ共通の横断検索（候補表示）JS。市区町村はトップでは画面のグリッド、
+# 検索ページでは search-index.json の m（全307市区町村）から読む。
+SEARCH_JS = """(function(){
+ var box=document.getElementById('hsearch');if(!box)return;
+ var form=box.closest('form'),ac=document.getElementById('hsac'),
+     grid=document.getElementById('areapanels');if(!form||!ac)return;
+ var munis=[].slice.call(grid?grid.querySelectorAll('li'):[]).map(function(li){
+  var a=li.querySelector('a'),mt=li.querySelector('.mt');
+  return {nm:li.getAttribute('data-nm')||'',yo:li.getAttribute('data-yo')||'',
+          ro:li.getAttribute('data-ro')||'',mt:mt?mt.textContent:'',
+          href:a?a.getAttribute('href'):'#'};
+ });
+ var slug2nm={},slug2pref={};
+ function indexMunis(){munis.forEach(function(m){var mm=m.href.match(/\\/area\\/([^/]+)\\/([^/]+)\\//);if(mm){slug2nm[mm[2]]=m.nm;slug2pref[mm[2]]=mm[1];}});}
+ indexMunis();
+ var SUGGEST=[{t:'児童手当',u:'/hikaku/child_teate/'},{t:'家賃補助',u:'/hikaku/house_yachin/'},
+  {t:'子ども・乳幼児医療費助成',u:'/hikaku/child_iryo/'},{t:'産後ケア',u:'/hikaku/preg_sango_care/'},
+  {t:'出産・入学祝金',u:'/hikaku/child_iwai/'},{t:'高齢者の紙おむつ助成',u:'/hikaku/eld_omutsu/'},
+  {t:'補聴器の購入助成',u:'/hikaku/eld_hochoki/'},{t:'エアコン設置助成',u:'/hikaku/low_aircon/'}];
+ var idx=null,loading=false,active=-1,rows=[];
+ function nz(s){return (s||'').toLowerCase();}
+ function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function load(){
+  if(idx||loading)return;loading=true;
+  fetch('/assets/search-index.json').then(function(r){return r.json();}).then(function(d){
+   idx=d;loading=false;
+   if(!munis.length&&d.m){munis=d.m.map(function(x){return {nm:x[0],yo:x[1],ro:x[2],mt:x[4]||'',href:'/area/'+x[3]+'/'+x[2]+'/'};});indexMunis();}
+   if(document.activeElement===box&&box.value.trim())render();
+  }).catch(function(){loading=false;});
+ }
+ function close(){ac.hidden=true;ac.innerHTML='';active=-1;rows=[];
+  box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');}
+ function setActive(i,kbd){
+  active=i;
+  rows.forEach(function(r,j){var on=j===i;r.el.classList.toggle('on',on);
+   if(on){r.el.setAttribute('aria-selected','true');if(kbd)r.el.scrollIntoView({block:'nearest'});}
+   else r.el.removeAttribute('aria-selected');});
+  box.setAttribute('aria-activedescendant',i>=0?rows[i].el.id:'');
+ }
+ function go(href){if(href)location.href=href;}
+ function head(t){var li=document.createElement('li');li.className='hsac-head';li.setAttribute('role','presentation');li.textContent=t;ac.appendChild(li);}
+ function opt(o){
+  var li=document.createElement('li');li.className='hsac-item';li.setAttribute('role','option');li.id='hsac-'+rows.length;
+  var b=o.badge?'<em class="hsac-mt">'+esc(o.badge)+'</em>':'';
+  var sec=o.sec?'<span class="hsac-sub">'+esc(o.sec)+'</span>':'';
+  li.innerHTML=b+'<span class="hsac-nm">'+esc(o.pri)+'</span>'+sec;
+  var href=o.href,i=rows.length;
+  li.addEventListener('mousedown',function(e){e.preventDefault();go(href);});
+  li.addEventListener('mouseenter',function(){setActive(i,false);});
+  ac.appendChild(li);rows.push({el:li,href:href});
+ }
+ function renderSuggest(){
+  ac.innerHTML='';active=-1;rows=[];
+  head('よく検索される制度');
+  SUGGEST.forEach(function(s){opt({pri:s.t,badge:'比較',href:s.u});});
+  ac.hidden=false;box.setAttribute('aria-expanded','true');
+ }
+ function render(){
+  var t=nz(box.value.trim());ac.innerHTML='';active=-1;rows=[];
+  if(!t){renderSuggest();return;}
+  var mm=[];
+  munis.forEach(function(m){
+   var nm=nz(m.nm),yo=nz(m.yo),ro=nz(m.ro),s=-1;
+   if(nm.indexOf(t)===0||yo.indexOf(t)===0||ro.indexOf(t)===0)s=0;
+   else if(nm.indexOf(t)>=0||yo.indexOf(t)>=0||ro.indexOf(t)>=0)s=1;
+   if(s>=0)mm.push({s:s,m:m});
+  });
+  mm.sort(function(a,b){return a.s-b.s;});
+  var cc=[];
+  if(idx&&idx.c)idx.c.forEach(function(c){
+   var lt=nz(c.t),s=-1;
+   if(lt.indexOf(t)===0)s=0;else if(lt.indexOf(t)>=0)s=1;else if(nz(c.k).indexOf(t)>=0)s=2;
+   if(s>=0)cc.push({s:s,c:c});
+  });
+  cc.sort(function(a,b){return a.s-b.s;});
+  var pp=[];
+  if(idx&&idx.p)idx.p.forEach(function(p){
+   var tt=nz(p.t),s=-1;
+   if(tt.indexOf(t)===0)s=0;else if(tt.indexOf(t)>=0)s=1;else if(nz(p.d).indexOf(t)>=0)s=3;
+   if(s>=0)pp.push({s:s,p:p});
+  });
+  pp.sort(function(a,b){return a.s-b.s;});
+  if(mm.length){head('市区町村');mm.slice(0,5).forEach(function(x){opt({pri:x.m.nm,badge:x.m.mt,href:x.m.href});});}
+  if(cc.length){head('制度を自治体で比較');cc.slice(0,4).forEach(function(x){opt({pri:x.c.t,sec:x.c.n+'自治体で比較',href:x.c.u});});}
+  if(pp.length){head('制度');pp.slice(0,8).forEach(function(x){opt({pri:x.p.t,badge:x.p.y,sec:slug2nm[x.p.s]||'',href:'/area/'+(slug2pref[x.p.s]||'tokyo')+'/'+x.p.s+'/seido/'+x.p.i+'/'});});}
+  if(!rows.length){
+   if(idx){var li=document.createElement('li');li.className='hsac-none';li.textContent=loading?'読み込み中…':'該当する候補が見つかりません';ac.appendChild(li);ac.hidden=false;box.setAttribute('aria-expanded','true');return;}
+   close();return;
+  }
+  ac.hidden=false;box.setAttribute('aria-expanded','true');
+ }
+ box.addEventListener('focus',function(){load();if(box.value.trim())render();else renderSuggest();});
+ box.addEventListener('input',function(){load();render();});
+ box.addEventListener('keydown',function(e){
+  if(ac.hidden||!rows.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();setActive((active+1)%rows.length,true);}
+  else if(e.key==='ArrowUp'){e.preventDefault();setActive((active-1+rows.length)%rows.length,true);}
+  else if(e.key==='Enter'){if(active>=0){e.preventDefault();go(rows[active].href);}}
+  else if(e.key==='Escape'){close();}
+ });
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!box.value.trim()){if(active>=0&&rows[active])go(rows[active].href);return;}
+  if(rows.length){go(active>=0?rows[active].href:rows[0].href);return;}
+  var area=document.getElementById('area');
+  if(area)area.scrollIntoView({behavior:'smooth'});
+ });
+ document.addEventListener('click',function(e){if(!form.contains(e.target))close();});
+ if(box.hasAttribute('data-autofocus')){var q0=(new URLSearchParams(location.search)).get('q');if(q0)box.value=q0;load();box.focus();}
+})();
+"""
+
 def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_pref=None):
     # エリア段階式検索（都県タブ → 市区町村グリッド）用のデータ整形。
     # 都県の表示順は東京を主役として先頭に、以降は関東の慣用順（人口規模順に近い）。
@@ -4574,115 +4762,60 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
   panels.forEach(function(p){{p.hidden=p.getAttribute('data-pref')!==pf;}});
  }});}});
 }})();
-(function(){{
- var box=document.getElementById('hsearch');if(!box)return;
- var form=box.closest('form'),ac=document.getElementById('hsac'),
-     grid=document.getElementById('areapanels');if(!form||!ac||!grid)return;
- var munis=[].slice.call(grid.querySelectorAll('li')).map(function(li){{
-  var a=li.querySelector('a'),mt=li.querySelector('.mt');
-  return {{nm:li.getAttribute('data-nm')||'',yo:li.getAttribute('data-yo')||'',
-          ro:li.getAttribute('data-ro')||'',mt:mt?mt.textContent:'',
-          href:a?a.getAttribute('href'):'#'}};
- }});
- var slug2nm={{}},slug2pref={{}};munis.forEach(function(m){{var mm=m.href.match(/\\/area\\/([^/]+)\\/([^/]+)\\//);if(mm){{slug2nm[mm[2]]=m.nm;slug2pref[mm[2]]=mm[1];}}}});
- var SUGGEST=[{{t:'児童手当',u:'/hikaku/child_teate/'}},{{t:'家賃補助',u:'/hikaku/house_yachin/'}},
-  {{t:'子ども・乳幼児医療費助成',u:'/hikaku/child_iryo/'}},{{t:'産後ケア',u:'/hikaku/preg_sango_care/'}},
-  {{t:'出産・入学祝金',u:'/hikaku/child_iwai/'}},{{t:'高齢者の紙おむつ助成',u:'/hikaku/eld_omutsu/'}},
-  {{t:'補聴器の購入助成',u:'/hikaku/eld_hochoki/'}},{{t:'エアコン設置助成',u:'/hikaku/low_aircon/'}}];
- var idx=null,loading=false,active=-1,rows=[];
- function nz(s){{return (s||'').toLowerCase();}}
- function esc(s){{return (s||'').replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c];}});}}
- function load(){{
-  if(idx||loading)return;loading=true;
-  fetch('/assets/search-index.json').then(function(r){{return r.json();}}).then(function(d){{
-   idx=d;loading=false;if(document.activeElement===box&&box.value.trim())render();
-  }}).catch(function(){{loading=false;}});
- }}
- function close(){{ac.hidden=true;ac.innerHTML='';active=-1;rows=[];
-  box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');}}
- function setActive(i,kbd){{
-  active=i;
-  rows.forEach(function(r,j){{var on=j===i;r.el.classList.toggle('on',on);
-   if(on){{r.el.setAttribute('aria-selected','true');if(kbd)r.el.scrollIntoView({{block:'nearest'}});}}
-   else r.el.removeAttribute('aria-selected');}});
-  box.setAttribute('aria-activedescendant',i>=0?rows[i].el.id:'');
- }}
- function go(href){{if(href)location.href=href;}}
- function head(t){{var li=document.createElement('li');li.className='hsac-head';li.setAttribute('role','presentation');li.textContent=t;ac.appendChild(li);}}
- function opt(o){{
-  var li=document.createElement('li');li.className='hsac-item';li.setAttribute('role','option');li.id='hsac-'+rows.length;
-  var b=o.badge?'<em class="hsac-mt">'+esc(o.badge)+'</em>':'';
-  var sec=o.sec?'<span class="hsac-sub">'+esc(o.sec)+'</span>':'';
-  li.innerHTML=b+'<span class="hsac-nm">'+esc(o.pri)+'</span>'+sec;
-  var href=o.href,i=rows.length;
-  li.addEventListener('mousedown',function(e){{e.preventDefault();go(href);}});
-  li.addEventListener('mouseenter',function(){{setActive(i,false);}});
-  ac.appendChild(li);rows.push({{el:li,href:href}});
- }}
- function renderSuggest(){{
-  ac.innerHTML='';active=-1;rows=[];
-  head('よく検索される制度');
-  SUGGEST.forEach(function(s){{opt({{pri:s.t,badge:'比較',href:s.u}});}});
-  ac.hidden=false;box.setAttribute('aria-expanded','true');
- }}
- function render(){{
-  var t=nz(box.value.trim());ac.innerHTML='';active=-1;rows=[];
-  if(!t){{renderSuggest();return;}}
-  var mm=[];
-  munis.forEach(function(m){{
-   var nm=nz(m.nm),yo=nz(m.yo),ro=nz(m.ro),s=-1;
-   if(nm.indexOf(t)===0||yo.indexOf(t)===0||ro.indexOf(t)===0)s=0;
-   else if(nm.indexOf(t)>=0||yo.indexOf(t)>=0||ro.indexOf(t)>=0)s=1;
-   if(s>=0)mm.push({{s:s,m:m}});
-  }});
-  mm.sort(function(a,b){{return a.s-b.s;}});
-  var cc=[];
-  if(idx&&idx.c)idx.c.forEach(function(c){{
-   var lt=nz(c.t),s=-1;
-   if(lt.indexOf(t)===0)s=0;else if(lt.indexOf(t)>=0)s=1;else if(nz(c.k).indexOf(t)>=0)s=2;
-   if(s>=0)cc.push({{s:s,c:c}});
-  }});
-  cc.sort(function(a,b){{return a.s-b.s;}});
-  var pp=[];
-  if(idx&&idx.p)idx.p.forEach(function(p){{
-   var tt=nz(p.t),s=-1;
-   if(tt.indexOf(t)===0)s=0;else if(tt.indexOf(t)>=0)s=1;else if(nz(p.d).indexOf(t)>=0)s=3;
-   if(s>=0)pp.push({{s:s,p:p}});
-  }});
-  pp.sort(function(a,b){{return a.s-b.s;}});
-  if(mm.length){{head('市区町村');mm.slice(0,5).forEach(function(x){{opt({{pri:x.m.nm,badge:x.m.mt,href:x.m.href}});}});}}
-  if(cc.length){{head('制度を自治体で比較');cc.slice(0,4).forEach(function(x){{opt({{pri:x.c.t,sec:x.c.n+'自治体で比較',href:x.c.u}});}});}}
-  if(pp.length){{head('制度');pp.slice(0,8).forEach(function(x){{opt({{pri:x.p.t,badge:x.p.y,sec:slug2nm[x.p.s]||'',href:'/area/'+(slug2pref[x.p.s]||'tokyo')+'/'+x.p.s+'/seido/'+x.p.i+'/'}});}});}}
-  if(!rows.length){{
-   if(idx){{var li=document.createElement('li');li.className='hsac-none';li.textContent=loading?'読み込み中…':'該当する候補が見つかりません';ac.appendChild(li);ac.hidden=false;box.setAttribute('aria-expanded','true');return;}}
-   close();return;
-  }}
-  ac.hidden=false;box.setAttribute('aria-expanded','true');
- }}
- box.addEventListener('focus',function(){{load();if(box.value.trim())render();else renderSuggest();}});
- box.addEventListener('input',function(){{load();render();}});
- box.addEventListener('keydown',function(e){{
-  if(ac.hidden||!rows.length)return;
-  if(e.key==='ArrowDown'){{e.preventDefault();setActive((active+1)%rows.length,true);}}
-  else if(e.key==='ArrowUp'){{e.preventDefault();setActive((active-1+rows.length)%rows.length,true);}}
-  else if(e.key==='Enter'){{if(active>=0){{e.preventDefault();go(rows[active].href);}}}}
-  else if(e.key==='Escape'){{close();}}
- }});
- form.addEventListener('submit',function(e){{
-  e.preventDefault();
-  if(!box.value.trim()){{if(active>=0&&rows[active])go(rows[active].href);return;}}
-  if(rows.length){{go(active>=0?rows[active].href:rows[0].href);return;}}
-  var area=document.getElementById('area');
-  if(area)area.scrollIntoView({{behavior:'smooth'}});
- }});
- document.addEventListener('click',function(e){{if(!form.contains(e.target))close();}});
-}})();
-</script>
+""" + SEARCH_JS + f"""</script>
 """
     page(path="index.html", title=SITE_NAME,
          description="関東1都6県307自治体の給付金・手当・助成制度を、出典・最終確認日つきで自治体ごとに比較できるサービス。妊娠出産・子育て・引っ越し・退職失業・高齢介護のもらえるお金がわかります。",
          canonical="/", jsonld=[site_graph()], breadcrumb=None, body=body)
     sitemap_urls.append(("/","1.0"))
+
+def build_search_page():
+    """全ページの見出しの「検索」から来る横断検索ページ /search/（?q= で初期表示）。"""
+    pref_links = "".join(
+        f'<li><a href="/area/{pref_slug(c)}/">{esc(pref_name(c))}</a><span>{PREF_MUNI_COUNT.get(c,0)}市区町村</span></li>'
+        for c in ["13", "14", "11", "12", "08", "09", "10"] if PREF_MUNI_COUNT.get(c))
+    body = f"""
+<h1>制度・市区町村を検索</h1>
+<p class="lead">市区町村名（例：世田谷・船橋）や制度名（例：家賃補助・産後ケア・紙おむつ）を入力すると、候補が表示されます。</p>
+<form class="hsearch" role="search" aria-label="市区町村・制度を検索">
+<span class="hsearch-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+<input type="search" id="hsearch" name="q" data-autofocus placeholder="市区町村・制度名を入力" aria-label="市区町村名・制度名で検索" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hsac" aria-autocomplete="list">
+<button type="submit" class="hsearch-btn">検索</button>
+<ul class="hsac" id="hsac" role="listbox" aria-label="候補の市区町村・制度" hidden></ul>
+</form>
+<p class="meta">※制度名の検索は東京都62市区町村の制度が対象です。他県は下の都県ページから市区町村を選んでください。</p>
+<h2 class="fh">都県から探す</h2>
+<ul class="mgrid">{pref_links}</ul>
+<h2 class="fh">目的から探す</h2>
+<ul class="mgrid">
+<li><a href="/find/">目的・年代から探す</a><span>5分野</span></li>
+<li><a href="/hikaku/">制度ごとに自治体を比べる</a><span>比較</span></li>
+<li><a href="/guide/">くらしの制度ガイド</a><span>解説</span></li>
+<li><a href="/tokushu/">特集</a><span>最新の制度</span></li>
+</ul>
+<script>
+""" + SEARCH_JS + """</script>"""
+    page(path="search/index.html", title=f"制度・市区町村を検索｜{SITE_SHORT}",
+         description="関東1都6県307市区町村の給付・手当・助成を、市区町村名や制度名から検索できます。",
+         canonical="/search/", robots="noindex,follow",
+         breadcrumb=[("トップ", "/"), ("検索", None)], body=body)
+
+def build_404():
+    """GitHub Pages が存在しないURLで返す docs/404.html。行き止まりにせず検索と主要導線を出す。"""
+    body = """
+<h1>お探しのページが見つかりませんでした</h1>
+<p class="lead">URLが変わったか、ページが削除された可能性があります。下の検索、またはトップページからお探しください。</p>
+<p class="kb-acts"><a class="kbtn kbtn-main" href="/search/">制度・市区町村を検索する</a><a class="kbtn" href="/">トップページへ</a></p>
+<h2 class="fh">よく見られているページ</h2>
+<ul class="mgrid">
+<li><a href="/#area">市区町村の一覧</a><span>307</span></li>
+<li><a href="/find/">目的・年代から探す</a><span>5分野</span></li>
+<li><a href="/hikaku/">制度ごとに自治体を比べる</a><span>比較</span></li>
+<li><a href="/tokushu/">特集</a><span>最新の制度</span></li>
+</ul>"""
+    page(path="404.html", title=f"ページが見つかりません｜{SITE_SHORT}",
+         description="お探しのページが見つかりませんでした。", canonical="/404.html",
+         robots="noindex,follow", body=body)
 
 # ── 暮らしデータ（実態統計）ランキング ───────────────────────────────────────
 # 制度データとは別の公開オープンデータ（data/livability_stats.db）を、
@@ -4881,10 +5014,13 @@ def main():
     # 県トップ（基準県=東京以外でデータがある県のみ）＋ トップの都県導線
     other_prefs=[]
     for code, stats in muni_stats_by_pref.items():
-        if code == AGG_PREF or not stats:
+        if not stats:
             continue
         build_area_pref(code, stats)
-        other_prefs.append((pref_slug(code), pref_name(code), len(stats)))
+        if code != AGG_PREF:
+            other_prefs.append((pref_slug(code), pref_name(code), len(stats)))
+    build_search_page()
+    build_404()
     other_prefs.sort(key=lambda x: x[0])
     build_home(muni_stats, score, cat_entries, other_prefs, muni_stats_by_pref)
     write_search_index(search_progs, cat_counts)
@@ -4930,7 +5066,9 @@ def write_search_index(search_progs, cat_counts):
         kws=[k for k in inc if not re.search(r"[.*+?{}()\[\]\\|]", k)]
         cats.append({"u":f"/hikaku/{cid}/","t":label,
                      "n":cat_counts.get(cid,0),"k":" ".join(kws)})
-    data={"c":cats,"p":search_progs}
+    mlist=[[m["municipality_name"], YOMI.get(m["municipality_name"], ""), muni_slug(m),
+            MUNI_PREF.get(muni_slug(m), "tokyo")] for m in munis if muni_slug(m)]
+    data={"c":cats,"p":search_progs,"m":mlist}
     write("assets/search-index.json",
           json.dumps(data, ensure_ascii=False, separators=(",",":")))
 
@@ -5548,6 +5686,53 @@ dl.facts.livgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px
 .ostrip a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .totop{margin:0 0 .6rem;text-align:right}
 .totop a{color:var(--muted);font-size:var(--fs-sm)}
+
+/* ── 写真の軽量版（<picture>）: 既存の img 指定をそのまま効かせる ── */
+picture{display:contents}
+
+/* ── 見出し部分: 検索ボタン／スマホは1行メニュー＋下スクロールで隠す ── */
+.hsrch{display:inline-flex;align-items:center;gap:.3rem;order:3;color:var(--fg);font-weight:var(--fw-semi);font-size:var(--fs-md);padding:.34rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.hsrch:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+header.site{transition:transform .2s ease}
+header.site.hide{transform:translateY(-100%)}
+@media(max-width:760px){
+ .hbar{flex-wrap:wrap;row-gap:.25rem}
+ .brand{order:1}
+ .hsrch{order:2;margin-left:auto;padding:.26rem .65rem;font-size:var(--fs-sm)}
+ .gnav{order:3;flex:1 1 100%;flex-wrap:nowrap;margin:0 -.8rem;padding:0 .8rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .gnav::-webkit-scrollbar{display:none}
+ .gnav a{white-space:nowrap;flex:none}
+ .gnav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){header.site{transition:none}}
+
+/* ── 制度詳細: この制度の要点 ── */
+.keybox{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.8rem .95rem .7rem;margin:.2rem 0 1rem}
+.kb-h{margin:0 0 .4rem;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--accent)}
+.kb-list{list-style:none;margin:0;padding:0}
+.kb-list li{display:flex;gap:.7rem;padding:.32rem 0;border-top:1px dashed var(--line);line-height:1.55}
+.kb-list li:first-child{border-top:0}
+.kb-k{flex:0 0 5.2em;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--muted);padding-top:.08rem}
+.kb-v{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.kb-amt .kb-v{font-size:1.12rem;font-weight:var(--fw-bold);color:var(--fg)}
+.kb-acts{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0 .2rem}
+.kbtn{display:inline-flex;align-items:center;gap:.35rem;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--accent);background:#fff;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:var(--radius);padding:.45rem .75rem;line-height:1.35}
+.kbtn:hover{text-decoration:none;border-color:var(--accent)}
+.kbtn-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.kbtn-main:hover{color:#fff;background:color-mix(in srgb,var(--accent) 88%,#000)}
+.kbi{width:1.05em;height:1.05em;flex:none}
+.kb-note{margin:.35rem 0 0;font-size:var(--fs-xs);color:var(--muted)}
+@media(max-width:640px){
+ .program .area-head .progphoto{display:none}
+ .kb-app{display:none!important}
+ .kbtn{flex:1 1 100%;justify-content:center;padding:.6rem .75rem}
+}
+
+/* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
+.doc a{overflow-wrap:anywhere}
+
+/* ── 都県ページの地域見出し ── */
+.rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}
 """
 
 

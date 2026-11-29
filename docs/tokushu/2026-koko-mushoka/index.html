@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>高校授業料の実質無償化はどう変わった？ 2026年度からの所得制限撤廃をわかりやすく</h1>
 <p class="lead">高校授業料を支える「高等学校等就学支援金」は、2026年4月から所得制限が撤廃され、全世帯が対象になりました。公立は実質無償、私立は支給上限が引き上げられ、東京都は独自の助成でさらに上乗せしています。何がどう変わったのか、いくら支援されるのか、申請の注意点までを整理しました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">2026年4月から何が変わったのか</a></li><li><a href="#sec-2">いくら支援される？（公立・私立の目安）</a></li><li><a href="#sec-3">東京都はさらに上乗せ（都内の私立に通う場合）</a></li><li><a href="#sec-4">申請を忘れると受けられない</a></li><li><a href="#sec-5">私立を選ぶときに気をつけたいこと</a></li><li><a href="#sec-6">出典（公式情報）</a></li><li><a href="#sec-7">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/child-parent.jpg" alt="高校生の子をもつ親子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/child-parent-480.webp 480w, /assets/photos/web/w/child-parent-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/child-parent.jpg" alt="高校生の子をもつ親子" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-08-27</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">2026年4月から何が変わったのか</h2>
 <p>高校の授業料を国が支援する<strong>高等学校等就学支援金</strong>について、2026年4月施行の改正で<strong>所得制限が完全に撤廃</strong>されました。これまで世帯年収の目安で対象外になっていた世帯（私立でおおむね年収910万円以上など）も、2026年度からは<strong>所得に関係なく</strong>支援の対象になります。あわせて私立の支給上限額も引き上げられ、国公私を問わず「高校授業料の実質無償化」に大きく近づきました。</p>
@@ -115,5 +116,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

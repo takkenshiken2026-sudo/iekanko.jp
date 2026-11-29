@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>高額療養費の自己負担限度額が引き上げ｜令和8年8月・令和9年8月の2段階見直しをわかりやすく</h1>
 <p class="lead">1か月の医療費の自己負担を抑える高額療養費制度で、自己負担限度額が令和8年8月・令和9年8月の2段階で引き上げられます。70歳未満の区分別の限度額（改定前後）、新しく加わる年間上限、負担を抑える制度と自治体の医療費助成までを、公式情報をもとに整理しました。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">何が変わる？ 令和8年8月・令和9年8月の2段階見直し</a></li><li><a href="#sec-2">70歳未満の自己負担限度額（令和8年8月〜令和9年7月）</a></li><li><a href="#sec-3">新しく加わる「年間上限」とは</a></li><li><a href="#sec-4">令和9年8月からの第2段階（区分の細分化など）</a></li><li><a href="#sec-5">負担を抑える制度と、自治体の医療費助成</a></li><li><a href="#sec-6">自分の場合はどう確認する？</a></li><li><a href="#sec-7">出典（公式情報）</a></li><li><a href="#sec-8">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/med-clinic-waiting.jpg" alt="医療機関の受付・待合" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/med-clinic-waiting-480.webp 480w, /assets/photos/web/w/med-clinic-waiting-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/med-clinic-waiting.jpg" alt="医療機関の受付・待合" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-12</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">何が変わる？ 令和8年8月・令和9年8月の2段階見直し</h2>
 <p>高額療養費制度は、1か月の医療費の自己負担が一定額（自己負担限度額）を超えたとき、超えた分が払い戻される仕組みです。この限度額が、<strong>令和8年（2026年）8月と令和9年（2027年）8月の2段階で見直されます</strong>。公式には次の方向が示されています。</p>
@@ -135,5 +136,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>

@@ -55,6 +55,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <body id="top">
 <header class="site"><div class="hbar">
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">くらしの制度ナビ</a>
+<a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
@@ -70,7 +71,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 <h1>出産費用の保険適用（正常分娩の無償化）はいつから？ 決まったことと未定のことを整理</h1>
 <p class="lead">正常分娩の費用を公的医療保険でまかなう新制度を含む法律が2026年に成立しました。ただし出産部分の開始日（施行日）はまだ決まっていません。何がどこまで無料になる見込みか、出産育児一時金はどうなるか、確定していることと未定のことを整理します。</p>
 <nav class="doctoc" aria-label="目次"><p class="doctoc-h">このページの目次</p><ol><li><a href="#sec-1">正常分娩の「保険適用」はどこまで決まった？</a></li><li><a href="#sec-2">いつから始まる？（施行日は未定）</a></li><li><a href="#sec-3">無料になる範囲と、自己負担が残るもの</a></li><li><a href="#sec-4">出産育児一時金（50万円）はどうなる？</a></li><li><a href="#sec-5">今はどうなっている／確認ポイント</a></li><li><a href="#sec-6">出産でもらえるお金・自治体の支援もあわせて</a></li><li><a href="#sec-7">自治体で差が出る「上乗せ支援」を比べる</a></li><li><a href="#sec-8">出典（公式情報）</a></li><li><a href="#sec-9">よくある質問</a></li></ol></nav>
-<figure class="progphoto arthero"><img src="/assets/photos/web/preg-birth.jpg" alt="母子健康手帳を見る妊婦と夫" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></figure>
+<figure class="progphoto arthero"><picture><source type="image/webp" srcset="/assets/photos/web/w/preg-birth-480.webp 480w, /assets/photos/web/w/preg-birth-960.webp 960w" sizes="(max-width: 760px) 100vw, 760px"><img src="/assets/photos/web/preg-birth.jpg" alt="母子健康手帳を見る妊婦と夫" width="960" height="640" loading="eager" fetchpriority="high" decoding="async"></picture></figure>
 <p class="notice"><strong>最終更新日：2026-11-12</strong>／この特集は制度の公表・改正時点の情報をまとめたものです。金額・対象・受付期限は年度や自治体によって変わります。ご自身が対象になるかは、末尾の出典（公式ページ）や自治体の窓口で必ず最新情報をご確認ください（<a href="/disclaimer/">免責事項</a>）。</p>
 <h2 id="sec-1">正常分娩の「保険適用」はどこまで決まった？</h2>
 <p>これまで、正常な出産（正常分娩）の費用は公的医療保険の対象外で、原則として全額が自己負担（出産育児一時金で補う）でした。これを見直し、<strong>正常分娩の費用を公的医療保険でまかなう新しい制度</strong>を含む法律が、2026年（令和8年）に成立しました。「出産費用の無償化」として報じられている動きです。</p>
@@ -118,5 +119,8 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 </nav>
 <p class="copy">© 2026 くらしの制度ナビ（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
-<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});</script>
+<script>document.addEventListener("click",function(e){var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;});
+(function(){var h=document.querySelector("header.site");if(!h||!window.matchMedia)return;var mq=matchMedia("(max-width:760px)"),y0=scrollY,tk=false;
+addEventListener("scroll",function(){if(tk)return;tk=true;requestAnimationFrame(function(){var y=scrollY;if(!mq.matches||y<120||y<y0-4)h.classList.remove("hide");else if(y>y0+4)h.classList.add("hide");y0=y;tk=false;});},{passive:true});
+h.addEventListener("focusin",function(){h.classList.remove("hide");});})();</script>
 </body></html>
