@@ -2474,6 +2474,7 @@ def page(*, path, title, description, canonical, jsonld=None, robots="index,foll
 <a class="brand" href="/"><img class="brand-mark" src="/assets/logo-mark.svg" width="28" height="28" alt="" decoding="async">{esc(SITE_SHORT)}</a>
 <a class="hsrch" href="/search/" aria-label="制度・市区町村を検索"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><span>検索</span></a>
 <nav class="gnav" aria-label="メインナビゲーション">
+<a href="/shindan/">お金診断</a>
 <a href="/find/">目的で探す</a>
 <a href="/hikaku/">制度を比較</a>
 <a href="/kurashi-data/">暮らしデータ</a>
@@ -3970,6 +3971,7 @@ def build_find_hub(score):
 <h1>目的・年代から制度がある地域を探す</h1>
 <p class="lead">ライフステージや目的を選ぶと、その分野の制度を掲載している東京都の自治体を件数順に確認できます。
 「引っ越し先選び」や「いま住む街で使える制度の確認」にお使いください。金額が分かる制度の合計もあわせて表示します。</p>
+<p class="kb-acts"><a class="kbtn kbtn-main" href="/shindan/">お住まいの市区町村と世帯の状況から診断する {CHEV_R}</a></p>
 {purpose_cards_html(score)}
 <p class="note">※掲載件数・金額合計は当サイトの収録状況に基づく目安です。詳細・最新情報は各自治体の公式ページでご確認ください。</p>
 {pref_sec}
@@ -4213,7 +4215,7 @@ def build_muni(m, slug, score, avg):
     purpose_html=(f'<p class="plist-purpose">目的・年代別のまとめページ：{purpose_links}</p>'
                   if purpose_links else "")
     plist_html=(
-      f'<section class="plist-sec"><h2>{ic("list","hi")}{esc(mn)}の制度・手当の一覧（全{len(ordered)}件）</h2>'
+      f'<section class="plist-sec" id="seido-list"><h2>{ic("list","hi")}{esc(mn)}の制度・手当の一覧（全{len(ordered)}件）</h2>'
       f'<p class="lead2">キーワード検索・カテゴリ絞り込み・並び替えができます。制度名をタップすると、対象・金額・申請方法の詳細が見られます。</p>'
       f'<div class="plist-ctrl">'
       f'<input type="search" id="psearch" placeholder="制度名で検索（例：児童手当 / 家賃 / 医療費）" aria-label="制度名で検索" autocomplete="off">'
@@ -4272,6 +4274,7 @@ def build_muni(m, slug, score, avg):
 <div class="area-head-main">
 <h1>{esc(mn)}で受けられる給付・手当・助成 一覧</h1>
 <p class="lead">{esc(mn)}にお住まいの方が使える制度をまとめました（{esc(lead_extra)}・出典/最終確認日つき）。検索・カテゴリ絞り込み・並び替えで探せます。</p>
+<p class="kb-acts"><a class="kbtn kbtn-main" href="/shindan/?m={MUNI_PREF.get(slug, "tokyo")}/{slug}">{esc(mn)}でもらえるお金を診断する</a><a class="kbtn" href="#seido-list">制度の一覧へ（{len(progs)}件）</a></p>
 </div>
 {area_map_html(m, slug, mn)}
 </div>
@@ -4985,6 +4988,7 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
 <button type="submit" class="hsearch-btn">検索</button>
 <ul class="hsac" id="hsac" role="listbox" aria-label="候補の市区町村・制度" hidden></ul>
 </form>
+<p class="hero-cta"><a class="kbtn kbtn-main" href="/shindan/">世帯の状況から「もらえるお金」を診断する {CHEV_R}</a></p>
 </div>
 </div>
 </section>
@@ -5049,6 +5053,189 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
          description="関東1都6県307自治体の給付金・手当・助成制度を、出典・最終確認日つきで自治体ごとに比較できるサービス。妊娠出産・子育て・引っ越し・退職失業・高齢介護のもらえるお金がわかります。",
          canonical="/", jsonld=[site_graph()], breadcrumb=None, body=body)
     sitemap_urls.append(("/","1.0"))
+
+
+# ── もらえるお金診断（/shindan/）────────────────────────────────────────────
+# 世帯の状況（複数選択）× 市区町村 から、対象になり得る制度を一覧する。
+# 各制度に「状況タグ」を生成時に付け、自治体ごとの小さなJSONに書き出す（選んだ自治体分だけ読み込む）。
+# タグは 生活場面・制度カテゴリ・制度名/対象者の語 から機械的に付ける目安（資格判定ではない）。
+# 「ひとり親・障害・低所得」向けの制度は、その状況を選んだときだけ表示する（限定タグ）。
+SHINDAN_SITU = [
+    ("preg",   "妊娠中・出産予定"),
+    ("baby",   "0〜2歳の子どもがいる"),
+    ("kid",    "3歳〜小学生の子どもがいる"),
+    ("teen",   "中学生・高校生の子どもがいる"),
+    ("single", "ひとり親家庭"),
+    ("move",   "引っ越し・住まい探し"),
+    ("job",    "退職・失業・転職"),
+    ("senior", "65歳以上の家族がいる"),
+    ("dis",    "障害のある家族がいる"),
+    ("low",    "住民税非課税・生活が苦しい"),
+]
+SHINDAN_LIMITED = ("single", "dis", "low")
+_SD_PREG = re.compile(r'妊娠|妊婦|出産|産前|産後|不妊|不育|母子健康手帳')
+_SD_BABY = re.compile(r'乳児|乳幼児|新生児|赤ちゃん|[0０]歳|[1１]歳|[2２]歳|3歳未満|３歳未満|未就学|保育|おむつ|ミルク|ベビー|育児')
+_SD_KID  = re.compile(r'小学|就学|学童|放課後|入学|幼稚園|保育|未就学|[3-6３-６]歳|義務教育|給食')
+_SD_TEEN = re.compile(r'中学|高校|高等学校|1[5-8]歳|１[５-８]歳|奨学|進学|受験|義務教育|給食')
+_SD_CHILD = re.compile(r'子ども|こども|子育て|児童|子供|乳幼児|幼児|乳児|新生児|難聴児|障害児|障がい児|病児|小学|中学|高校')
+_SD_MOVE = re.compile(r'転入|転居|引っ越し|引越|住宅|家賃|住まい|住み替え|移住|定住')
+_SD_JOB  = re.compile(r'失業|離職|退職|求職|就労|就職|職業訓練|国民健康保険|国民年金|傷病手当|高額療養')
+_SD_SENIOR = re.compile(r'高齢|65歳|６５歳|7[05]歳|７[０５]歳|介護|シニア|長寿|敬老|後期高齢')
+_SD_SINGLE = re.compile(r'ひとり親|母子|父子|寡婦|児童扶養')
+_SD_DIS  = re.compile(r'障害|障がい|難病|心身|愛の手帳|療育|特別児童扶養|補装具|マル障')
+_SD_LOW  = re.compile(r'生活困窮|生活保護|住居確保|緊急小口|生活福祉資金|非課税|低所得|自立支援|就学援助')
+
+def shindan_tags(p, cats, evs):
+    title = p["title"] or ""
+    tgt = (p["target_description"] or "") or (p["summary"] or "")
+    text = title + " " + tgt
+    cl = [x for x in (cats or []) if x in CAT_BY_ID]
+    tags = set()
+    # 限定タグ（制度名とカテゴリで判定。対象者欄の「ひとり親は…」等の一部言及では付けない）
+    if "child_fuyou" in cl or "child_hitorioya" in cl or _SD_SINGLE.search(title):
+        tags.add("single")
+    if any(x.startswith("dis_") for x in cl) or _SD_DIS.search(title):
+        tags.add("dis")
+    if any(x in ("job_konkyu", "job_kashitsuke", "house_juukyo", "child_shugaku") for x in cl) or _SD_LOW.search(title):
+        tags.add("low")
+    # 状況タグ
+    if "pregnancy_birth" in evs or any(x.startswith("preg_") for x in cl) or _SD_PREG.search(title):
+        tags.add("preg")
+    is_child = ("childcare" in evs or any(x.startswith("child_") for x in cl) or _SD_CHILD.search(title))
+    if is_child:
+        b, k, t = bool(_SD_BABY.search(text)), bool(_SD_KID.search(text)), bool(_SD_TEEN.search(text))
+        all_ages = any(x in ("child_teate", "child_iryo", "child_hitorioya", "child_fuyou", "child_ikusei") for x in cl)
+        if all_ages or (b and t) or not (b or k or t):   # 全年齢型の制度／0歳〜高校生など／年齢の記載なし
+            b = k = t = True
+        if b: tags.add("baby")
+        if k: tags.add("kid")
+        if t: tags.add("teen")
+    if "moving" in evs or any(x.startswith("house_") for x in cl) or _SD_MOVE.search(title):
+        tags.add("move")
+    if "retirement_unemployment" in evs or any(x.startswith(("job_", "med_")) for x in cl) or _SD_JOB.search(title):
+        tags.add("job")
+    if not _SD_CHILD.search(title) and (
+            any(x.startswith("eld_") for x in cl) or _SD_SENIOR.search(text)
+            or ("elderly_care" in evs and "dis" not in tags)):
+        tags.add("senior")
+    return [k for k, _ in SHINDAN_SITU if k in tags]
+
+SHINDAN_DATA = {}   # (県スラッグ, 自治体スラッグ) -> {"n":名称, "p":[[id, 制度名, 金額表示, 並び替え円, タグ, 種別], ...]}
+
+def shindan_collect(m, slug, p, cats):
+    if p["program_type"] == "procedure":      # 転入届などの手続きは「もらえるお金」ではないため除外
+        return
+    evs = [e["slug"] for e in events_of(p["id"])]
+    tags = shindan_tags(p, cats, evs)
+    if not tags:
+        return
+    disp, yen = amount_display(amount_of(facts_of(p["id"])))
+    key = (MUNI_PREF.get(slug, "tokyo"), slug)
+    d = SHINDAN_DATA.setdefault(key, {"n": m["municipality_name"], "p": []})
+    d["p"].append([p["id"], p["title"], disp, int(yen or 0), ",".join(tags), PT_JA.get(p["program_type"], "制度")])
+
+def write_shindan_data():
+    for (ps, slug), d in sorted(SHINDAN_DATA.items()):
+        write(f"assets/data/shindan/{ps}/{slug}.json",
+              json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+
+SHINDAN_JS = r"""<script>
+(function(){
+ var M=JSON.parse(document.getElementById('sd-munis').textContent);
+ var SITU=JSON.parse(document.getElementById('sd-situ').textContent);
+ var LIM=['single','dis','low'];
+ var fp=document.getElementById('sd-pref'),fm=document.getElementById('sd-muni'),
+     go=document.getElementById('sd-go'),out=document.getElementById('sd-out'),err=document.getElementById('sd-err');
+ function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function fillMunis(ps,sel){
+  fm.innerHTML='<option value="">市区町村を選ぶ</option>';
+  M.filter(function(x){return x[0]===ps;}).forEach(function(x){
+   var o=document.createElement('option');o.value=x[0]+'/'+x[1];o.textContent=x[2];if(o.value===sel)o.selected=true;fm.appendChild(o);});
+  fm.disabled=!ps;
+ }
+ fp.addEventListener('change',function(){fillMunis(fp.value,'');});
+ var q=new URLSearchParams(location.search),m0=q.get('m')||'',s0=(q.get('s')||'').split(',');
+ if(m0){var ps=m0.split('/')[0];fp.value=ps;fillMunis(ps,m0);}else{fillMunis(fp.value,'');}
+ s0.forEach(function(k){var c=document.querySelector('input[name=sd][value="'+k+'"]');if(c)c.checked=true;});
+ function run(push){
+  err.hidden=true;
+  var mv=fm.value,sel=[].slice.call(document.querySelectorAll('input[name=sd]:checked')).map(function(c){return c.value;});
+  if(!mv||!sel.length){err.textContent=!mv?'市区町村を選んでください。':'世帯の状況を1つ以上選んでください。';err.hidden=false;return;}
+  out.innerHTML='<p class="sd-loading">読み込み中…</p>';
+  fetch('/assets/data/shindan/'+mv+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+   var base='/area/'+mv+'/',seen={},groups=[],n=0,na=0;
+   SITU.forEach(function(st){
+    if(sel.indexOf(st[0])<0)return;
+    var items=d.p.filter(function(p){
+     if(seen[p[0]])return false;
+     var tg=p[4].split(',');
+     for(var i=0;i<LIM.length;i++){if(tg.indexOf(LIM[i])>=0&&sel.indexOf(LIM[i])<0)return false;}
+     return tg.indexOf(st[0])>=0;
+    });
+    items.sort(function(a,b){return (b[3]-a[3])||(a[1]<b[1]?-1:1);});
+    items.forEach(function(p){seen[p[0]]=1;n++;if(p[3])na++;});
+    if(items.length)groups.push([st[1],items]);
+   });
+   var h='<div class="sd-sum"><p class="sd-sum-h">'+esc(d.n)+'で対象になり得る制度</p><p class="sd-sum-n"><b>'+n+'</b>件<span>（うち金額の目安がわかるもの '+na+'件）</span></p></div>';
+   if(!n){h+='<p>選んだ状況に当てはまる制度は見つかりませんでした。<a href="'+base+'#seido-list">'+esc(d.n)+'の制度一覧</a>もご確認ください。</p>';}
+   groups.forEach(function(g){
+    h+='<section class="sd-g"><h2>'+esc(g[0])+'<span>'+g[1].length+'件</span></h2><ul class="sd-list">';
+    g[1].forEach(function(p){
+     h+='<li><a href="'+base+'seido/'+p[0]+'/"><span class="sd-t">'+esc(p[1])+'</span><span class="sd-m"><em>'+esc(p[5])+'</em><b'+(p[3]?'':' class="na"')+'>'+esc(p[2])+'</b></span></a></li>';
+    });
+    h+='</ul></section>';
+   });
+   h+='<p class="sd-note">※制度名・対象者の記載から機械的に分類した目安です。所得・年齢・世帯などの条件で対象外になる場合があります。申請前に各制度のページと公式ページで条件をご確認ください。</p>';
+   h+='<p class="kb-acts"><a class="kbtn" href="'+base+'#seido-list">'+esc(d.n)+'の制度一覧をすべて見る</a><a class="kbtn" href="'+base+'">'+esc(d.n)+'のページへ</a></p>';
+   out.innerHTML=h;
+   var url='?m='+encodeURIComponent(mv).replace('%2F','/')+'&s='+sel.join(',');
+   if(push)history.replaceState(null,'',url);
+   out.scrollIntoView({behavior:'smooth',block:'start'});
+   if(window.gtag)gtag('event','shindan_result',{muni:mv,situations:sel.join(','),count:n});
+  }).catch(function(){out.innerHTML='';err.textContent='データを読み込めませんでした。時間をおいてお試しください。';err.hidden=false;});
+ }
+ go.addEventListener('click',function(){run(true);});
+ if(m0&&s0[0])run(false);
+})();
+</script>"""
+
+def build_shindan_page():
+    order = ["13", "14", "11", "12", "08", "09", "10"]
+    mlist = []
+    for code in order:
+        ms = sorted((m for m in munis if norm_code(m["prefecture_code"]) == code and muni_slug(m)
+                     and (pref_slug(code), muni_slug(m)) in SHINDAN_DATA),
+                    key=lambda z: YOMI.get(z["municipality_name"], z["municipality_name"]))
+        mlist += [[pref_slug(code), muni_slug(m), m["municipality_name"]] for m in ms]
+    pref_opts = "".join(f'<option value="{pref_slug(c)}"{" selected" if c == AGG_PREF else ""}>{esc(pref_name(c))}</option>'
+                        for c in order if PREF_MUNI_COUNT.get(c))
+    checks = "".join(
+        f'<label class="sd-ck"><input type="checkbox" name="sd" value="{k}"><span>{esc(lab)}</span></label>'
+        for k, lab in SHINDAN_SITU)
+    n_prog = sum(len(d["p"]) for d in SHINDAN_DATA.values())
+    body = f"""
+<h1>もらえるお金診断｜世帯の状況から使える制度を探す</h1>
+<p class="lead">お住まいの市区町村と世帯の状況を選ぶと、対象になり得る給付・手当・助成を一覧にします。関東1都6県{len(mlist)}市区町村・{n_prog:,}制度から探せます（登録不要・無料）。</p>
+<div class="sd-form">
+<p class="sd-step"><b>1</b>市区町村を選ぶ</p>
+<div class="sd-row">
+<select id="sd-pref" aria-label="都県を選ぶ">{pref_opts}</select>
+<select id="sd-muni" aria-label="市区町村を選ぶ"><option value="">市区町村を選ぶ</option></select>
+</div>
+<p class="sd-step"><b>2</b>世帯の状況を選ぶ（複数選択できます）</p>
+<div class="sd-checks">{checks}</div>
+<p class="sd-err" id="sd-err" role="alert" hidden></p>
+<p><button type="button" class="sd-go" id="sd-go">この条件で制度を探す</button></p>
+</div>
+<div id="sd-out" aria-live="polite"></div>
+<noscript><p>この診断はJavaScriptを使います。<a href="/#area">市区町村の一覧</a>から制度をご確認ください。</p></noscript>
+<script type="application/json" id="sd-munis">{json.dumps(mlist, ensure_ascii=False, separators=(",", ":"))}</script>
+<script type="application/json" id="sd-situ">{json.dumps([[k, l] for k, l in SHINDAN_SITU], ensure_ascii=False, separators=(",", ":"))}</script>
+""" + SHINDAN_JS
+    page(path="shindan/index.html", title=f"もらえるお金診断｜世帯の状況から使える給付・手当・助成を探す｜{SITE_SHORT}",
+         description=f"市区町村と世帯の状況（妊娠・子育て・引っ越し・退職・高齢・ひとり親など）を選ぶだけで、対象になり得る給付・手当・助成を一覧にします。関東1都6県{len(mlist)}市区町村に対応。",
+         canonical="/shindan/", breadcrumb=[("トップ", "/"), ("もらえるお金診断", None)], body=body)
+    sitemap_urls.append(("/shindan/", "0.9"))
 
 def build_search_page():
     """全ページの見出しの「検索」から来る横断検索ページ /search/（?q= で初期表示）。"""
@@ -5252,6 +5439,7 @@ def main():
             facts = facts_of(p["id"])
             idx = build_program(m, slug, p, cats, progs)
             if idx: indexed+=1
+            shindan_collect(m, slug, p, cats)
             amount = amount_or_benefit_of(facts)
             for cid in cats:   # 比較ハブは県ごとに生成するため、県別に集約
                 pref_cat.setdefault(cid,[]).append((m, slug, p, amount, idx))
@@ -5303,6 +5491,8 @@ def main():
             other_prefs.append((pref_slug(code), pref_name(code), len(stats)))
     build_search_page()
     build_404()
+    write_shindan_data()
+    build_shindan_page()
     other_prefs.sort(key=lambda x: x[0])
     build_home(muni_stats, score, cat_entries, other_prefs, muni_stats_by_pref)
     write_search_index(search_progs, cat_counts)
@@ -6049,6 +6239,39 @@ table.nbtable{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
 .mpick-d{margin:0 0 .55rem;font-size:var(--fs-sm);color:var(--muted)}
 .mpick-sel{font:inherit;font-size:var(--fs-lg);width:100%;max-width:24em;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
 .mpick-more{margin:.55rem 0 0;font-size:var(--fs-sm)}
+
+/* ── もらえるお金診断 ── */
+.hero-cta{margin:.2rem 0 0}
+.sd-form{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;background:var(--soft);margin:.6rem 0 1.4rem}
+.sd-step{display:flex;align-items:center;gap:.5rem;font-weight:var(--fw-bold);margin:.2rem 0 .55rem}
+.sd-step b{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--accent);color:#fff;font-size:var(--fs-sm)}
+.sd-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.1rem}
+.sd-row select{font:inherit;font-size:var(--fs-lg);padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff;flex:1 1 12em;min-width:0}
+.sd-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.45rem;margin:0 0 1rem}
+.sd-ck{display:flex;align-items:center;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.65rem .75rem;cursor:pointer;line-height:1.4}
+.sd-ck input{width:1.15rem;height:1.15rem;accent-color:var(--accent);flex:none}
+.sd-ck:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.sd-go{font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-lg);color:#fff;background:var(--accent);border:0;border-radius:var(--radius);padding:.8rem 1.4rem;cursor:pointer;width:100%;max-width:24em}
+.sd-go:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.sd-err{color:#b42318;font-weight:var(--fw-semi);margin:.2rem 0 .6rem}
+.sd-sum{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.9rem 1rem;margin:0 0 1rem;scroll-margin-top:100px}
+.sd-sum-h{margin:0;font-weight:var(--fw-semi);color:var(--muted);font-size:var(--fs-sm)}
+.sd-sum-n{margin:.1rem 0 0;font-size:var(--fs-sm)}
+.sd-sum-n b{font-size:2rem;color:var(--accent);margin-right:.15rem}
+.sd-sum-n span{color:var(--muted);margin-left:.4rem}
+.sd-g h2{display:flex;align-items:baseline;gap:.5rem}
+.sd-g h2 span{font-size:var(--fs-sm);color:var(--muted);font-weight:var(--fw-normal)}
+.sd-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sd-list li{border-bottom:1px solid var(--line)}
+.sd-list a{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.65rem .2rem;color:var(--fg)}
+.sd-list a:hover{background:var(--soft);text-decoration:none}
+.sd-t{font-weight:var(--fw-semi);color:var(--accent);min-width:0}
+.sd-m{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}
+.sd-m em{font-style:normal;font-size:var(--fs-xs);color:var(--muted)}
+.sd-m b{white-space:nowrap}
+.sd-m b.na{color:var(--muted);font-weight:var(--fw-normal)}
+.sd-note{font-size:var(--fs-sm);color:var(--muted);margin:1.2rem 0 .6rem}
+#sd-out{scroll-margin-top:100px}
 
 /* ── 都県ページの地域見出し ── */
 .rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}

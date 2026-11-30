@@ -691,5 +691,38 @@ table.nbtable{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
 .mpick-sel{font:inherit;font-size:var(--fs-lg);width:100%;max-width:24em;padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
 .mpick-more{margin:.55rem 0 0;font-size:var(--fs-sm)}
 
+/* ── もらえるお金診断 ── */
+.hero-cta{margin:.2rem 0 0}
+.sd-form{border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;background:var(--soft);margin:.6rem 0 1.4rem}
+.sd-step{display:flex;align-items:center;gap:.5rem;font-weight:var(--fw-bold);margin:.2rem 0 .55rem}
+.sd-step b{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--accent);color:#fff;font-size:var(--fs-sm)}
+.sd-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.1rem}
+.sd-row select{font:inherit;font-size:var(--fs-lg);padding:.6rem .7rem;border:1px solid var(--line);border-radius:var(--radius);background:#fff;flex:1 1 12em;min-width:0}
+.sd-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.45rem;margin:0 0 1rem}
+.sd-ck{display:flex;align-items:center;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.65rem .75rem;cursor:pointer;line-height:1.4}
+.sd-ck input{width:1.15rem;height:1.15rem;accent-color:var(--accent);flex:none}
+.sd-ck:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.sd-go{font:inherit;font-weight:var(--fw-bold);font-size:var(--fs-lg);color:#fff;background:var(--accent);border:0;border-radius:var(--radius);padding:.8rem 1.4rem;cursor:pointer;width:100%;max-width:24em}
+.sd-go:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.sd-err{color:#b42318;font-weight:var(--fw-semi);margin:.2rem 0 .6rem}
+.sd-sum{border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));background:color-mix(in srgb,var(--accent) 4%,#fff);border-radius:var(--radius);padding:.9rem 1rem;margin:0 0 1rem;scroll-margin-top:100px}
+.sd-sum-h{margin:0;font-weight:var(--fw-semi);color:var(--muted);font-size:var(--fs-sm)}
+.sd-sum-n{margin:.1rem 0 0;font-size:var(--fs-sm)}
+.sd-sum-n b{font-size:2rem;color:var(--accent);margin-right:.15rem}
+.sd-sum-n span{color:var(--muted);margin-left:.4rem}
+.sd-g h2{display:flex;align-items:baseline;gap:.5rem}
+.sd-g h2 span{font-size:var(--fs-sm);color:var(--muted);font-weight:var(--fw-normal)}
+.sd-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sd-list li{border-bottom:1px solid var(--line)}
+.sd-list a{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.65rem .2rem;color:var(--fg)}
+.sd-list a:hover{background:var(--soft);text-decoration:none}
+.sd-t{font-weight:var(--fw-semi);color:var(--accent);min-width:0}
+.sd-m{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}
+.sd-m em{font-style:normal;font-size:var(--fs-xs);color:var(--muted)}
+.sd-m b{white-space:nowrap}
+.sd-m b.na{color:var(--muted);font-weight:var(--fw-normal)}
+.sd-note{font-size:var(--fs-sm);color:var(--muted);margin:1.2rem 0 .6rem}
+#sd-out{scroll-margin-top:100px}
+
 /* ── 都県ページの地域見出し ── */
 .rgh{margin:1.2rem 0 .5rem;font-size:var(--fs-lg)}
