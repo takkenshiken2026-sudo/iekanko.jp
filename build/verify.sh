@@ -27,8 +27,8 @@ EXP_EVENTS=${EXP_EVENTS:-5}
 # 2026-11-30: 全国一律の国の制度（児童手当など6制度）を未掲載の自治体に1,033件追加
 #   （build/add_national_programs.py、noindex）→ programs=7749 / facts=35702。
 # 制度・自治体を増減したら都度この既定値も更新するか、環境変数で上書きすること。
-EXP_PROGRAMS=${EXP_PROGRAMS:-7749}
-EXP_FACTS=${EXP_FACTS:-35702}
+EXP_PROGRAMS=${EXP_PROGRAMS:-7759}
+EXP_FACTS=${EXP_FACTS:-35742}
 
 counts() {  # DB の主要件数を "muni events programs facts" として出力
   python3 - "$1" <<'PY'
