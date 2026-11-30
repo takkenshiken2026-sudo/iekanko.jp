@@ -3007,7 +3007,13 @@ def faq_table_html(faq):
             f'<thead><tr><th>質問</th><th>回答</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>')
 
-def program_keybox(fm, mn, slug, official, cats, pref_code, n_progs):
+def is_national_record(official, facts):
+    """国の制度ページを出典・公式ページとする「全国共通の制度」の掲載か（add_national_programs.py で追加）。"""
+    host = re.sub(r"^https?://", "", official or "").split("/")[0]
+    return bool(host.endswith(".go.jp") and facts and
+                all(re.sub(r"^https?://", "", ev or "").split("/")[0].endswith(".go.jp") for _, _, _, ev, _ in facts))
+
+def program_keybox(fm, mn, slug, official, cats, pref_code, n_progs, national=False):
     """制度詳細の冒頭に置く「この制度の要点」枠（金額・対象・期限・申請）と次の行動ボタン。
     スマホの最初の画面で要点が分かり、公式ページ／他自治体比較／同じ自治体の他制度へ進めるようにする。
     ※復元パーサ(rebuild_db_from_docs.py)の FACT_RE / OFFICIAL_SEC_RE / BADGE_RE に掛からないよう、
@@ -3040,7 +3046,7 @@ def program_keybox(fm, mn, slug, official, cats, pref_code, n_progs):
     acts = []
     if official:
         acts.append(f'<a class="kbtn kbtn-main" href="{esc(official)}" target="_blank" rel="nofollow noopener">'
-                    f'{ic("external","kbi")}公式ページで申請方法を確認</a>')
+                    f'{ic("external","kbi")}{"国の制度ページで確認" if national else "公式ページで申請方法を確認"}</a>')
     cl = [x for x in (cats or []) if x in CAT_BY_ID]
     if cl:
         hb = hub_base(norm_code(pref_code or AGG_PREF))
@@ -3084,6 +3090,7 @@ def build_program(m, slug, p, cats, progs=None):
     if "example.invalid" in official:  # 復元DBの「公式URL無し」ダミーは公式リンクを出さない
         official = ""
     off_host = re.sub(r"^https?://", "", official).split("/")[0] if official else ""
+    national = is_national_record(official, facts)
     facts_html = f'<dl class="facts">{"".join(dl)}</dl>' if dl else "<p>詳細は出典の公式ページをご確認ください。</p>"
     faq_html = ""
     if faq:
@@ -3093,15 +3100,19 @@ def build_program(m, slug, p, cats, progs=None):
     if official:
         official_html = (
             f'<h2>{ic("external","hi")}公式ページ</h2>'
-            f'<p class="offlead">最新の対象・金額・申請方法は、{esc(mn)}の公式ページでご確認ください。</p>'
-            f'<p class="official"><a class="offbtn" href="{esc(official)}" target="_blank" rel="nofollow noopener">'
-            f'公式ページで詳細・申請方法を確認{CHEV_R}'
+            + (f'<p class="offlead">全国共通の内容は国の制度ページで確認できます。申請窓口・必要書類は{esc(mn)}の担当窓口でご確認ください。</p>'
+               if national else
+               f'<p class="offlead">最新の対象・金額・申請方法は、{esc(mn)}の公式ページでご確認ください。</p>')
+            + f'<p class="official"><a class="offbtn" href="{esc(official)}" target="_blank" rel="nofollow noopener">'
+            f'{"国の制度ページで詳細を確認" if national else "公式ページで詳細・申請方法を確認"}{CHEV_R}'
             f'<span class="offbtn-host">{esc(off_host)}</span></a></p>'
             f'<p class="offnote">※金額・対象・申請方法は制度改定で変わることがあります。'
             f'最新情報は公式ページや{esc(mn)}の窓口で必ずご確認ください。</p>')
 
     summary_html = f'<p class="lead">{esc(p["plain_summary"] or p["summary"] or "")}</p>' if (p["plain_summary"] or p["summary"]) else ""
     ev_notice = "" if idx else '<p class="provnote">※このページは公表情報から自動収集した暫定データを含み、内容を確認中です。正確な最新情報は各制度の公式ページでご確認ください。</p>'
+    if national:   # 全国共通の制度は「暫定」ではなく、国の情報にもとづく掲載である旨を冒頭に明示
+        ev_notice = ""
     # 信頼シグナル（掲載基準を満たしたindexページのみ。暫定ページは上の注意書きを表示）
     trustbar = ""
     if idx:
@@ -3119,7 +3130,9 @@ def build_program(m, slug, p, cats, progs=None):
         f'<span class="badge">{esc(ptype)}</span>'
         f'<h1>{esc(h1)}</h1>{summary_html}'
         f'<p class="meta">最終確認日: <time>{esc(p["last_verified_at"] or "—")}</time> ／ 対象自治体: <a href="{area_base(slug)}/">{esc(mn)}</a></p>'
-        f'{program_keybox(fm, mn, slug, official, cats, m["prefecture_code"], len(progs or []))}'
+        + (f'<p class="natnote">国が定める全国共通の制度です。金額・対象は国の公表情報にもとづいて掲載しています。'
+           f'{esc(mn)}独自の上乗せや申請窓口は{esc(mn)}の担当窓口でご確認ください。</p>' if national else '')
+        + f'{program_keybox(fm, mn, slug, official, cats, m["prefecture_code"], len(progs or []), national)}'
         f'</div>'
         f'{photo_figure(_photo_fn, _photo_alt, "progphoto")}'
         f'</div>{trustbar}')
@@ -6210,6 +6223,8 @@ header.site.hide{transform:translateY(-100%)}
 
 /* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
 .doc a{overflow-wrap:anywhere}
+
+.natnote{font-size:var(--fs-sm);background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-fg);border-radius:var(--radius);padding:.5rem .75rem;margin:.2rem 0 .8rem}
 
 /* ── 制度詳細: 近くの自治体の同じ制度 ── */
 .nb-lead{color:var(--muted);font-size:var(--fs-sm);margin:.2rem 0 .7rem}

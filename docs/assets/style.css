@@ -662,6 +662,8 @@ header.site.hide{transform:translateY(-100%)}
 /* ── ガイド・特集: 出典URLなど長い英数字でスマホ横はみ出しを起こさない ── */
 .doc a{overflow-wrap:anywhere}
 
+.natnote{font-size:var(--fs-sm);background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-fg);border-radius:var(--radius);padding:.5rem .75rem;margin:.2rem 0 .8rem}
+
 /* ── 制度詳細: 近くの自治体の同じ制度 ── */
 .nb-lead{color:var(--muted);font-size:var(--fs-sm);margin:.2rem 0 .7rem}
 table.nbtable{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
