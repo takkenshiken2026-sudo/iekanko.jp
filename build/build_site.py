@@ -2036,6 +2036,59 @@ def amount_prefix(amt_text):
     return ""
 
 
+# 一覧・近隣比較の「金額の目安」表示。月額の制度は「月額1万〜3万円」のように月額の幅で示す。
+# 月額の判定: 円額の直前（前の円額との間）に「月額／毎月／月（日付の◯月を除く）」がある額。
+# 月額の額に短い区切り（括弧書き・「／2人」等）で続く額も月額として扱う
+# （例: 月15,000円(第3子以降30,000円)、単身69,800円／2人75,000円）。
+# 「以上・以下・未満」が続く額（所得等の基準額）、年・回・日・一時金などの語を挟む額は含めない。
+# 最小額の10倍を超える額は別種の金額とみなして幅から外す。月額が無い制度は従来どおり。
+_YEN_TOKEN = re.compile(r'(\d+(?:\.\d+)?)\s*万円|(?<![0-9.])([0-9][0-9,]*)\s*円')
+_MONTH_MARK = re.compile(r'月額|月々|毎月|(?<![0-9０-９])月')
+_NOT_MONTHLY = re.compile(r'年|回|日|入園|入学|一時|支度|修了|出産|祝')
+_THRESHOLD_AFTER = re.compile(r'\s*(?:以上|以下|未満|超|を超)')
+_MONTH_CAP = re.compile(r'(?:月額?|毎月)\s*(?:の)?\s*(?:上限|限度)|(?:上限|限度)(?:額)?\s*(?:は)?\s*月額?|月\s*[0-9][0-9,]*(?:\.\d+)?\s*万?円\s*(?:まで|を限度|限度)')
+
+def monthly_yen_values(text):
+    t = re.sub(r"<[^>]+>", "", text or "").replace("，", ",")
+    out = []; prev_end = 0; prev_m = False
+    for m in _YEN_TOKEN.finditer(t):
+        if m.group(1):
+            v = int(float(m.group(1)) * 10000)
+        else:
+            try:
+                v = int(m.group(2).replace(",", ""))
+            except ValueError:
+                prev_end = m.end(); prev_m = False; continue
+        seg = t[prev_end:m.start()]
+        if _THRESHOLD_AFTER.match(t, m.end()):        # 基準額（以上・以下・未満）は対象外
+            prev_end = m.end(); prev_m = False; continue
+        is_m = bool(_MONTH_MARK.search(seg)) or (
+            prev_m and len(seg) <= 12 and not _NOT_MONTHLY.search(seg))
+        if is_m and 1000 <= v <= 50000000:
+            out.append(v)
+        prev_end = m.end(); prev_m = is_m
+    if out:
+        lo = min(out)
+        out = [v for v in out if v <= lo * 10]
+    return out
+
+def amount_display(amt_text):
+    """（表示文字列, 並び替え用の円額）を返す。金額が取れなければ ("—", 0)。"""
+    yen = extract_any_yen(amt_text) if amt_text else 0
+    if not yen:
+        return "—", 0
+    mv = sorted(set(monthly_yen_values(amt_text)))
+    if mv:
+        pre = "月上限" if _MONTH_CAP.search(amt_text.replace("，", ",")) else "月額"
+        lo, hi = mv[0], mv[-1]
+        if lo != hi:
+            a, b = format_sum_yen(lo), format_sum_yen(hi)
+            if a.endswith("万円") and b.endswith("万円"):
+                a = a[:-1]
+            return f"{pre}{a}〜{b}", hi
+        return pre + format_sum_yen(hi), hi
+    return amount_prefix(amt_text) + format_sum_yen(yen), yen
+
 def amount_sum_of_programs(items):
     """プログラム一覧の支給額合計と、金額が取れた件数。"""
     total = 0
@@ -2810,9 +2863,7 @@ def program_cat_of(p):
 def program_row_html(p, slug, i, href=None):
     """制度一覧テーブル1行（ハブ／ライフイベント／関連で共通）。"""
     href = href or f'{area_base(slug)}/seido/{p["id"]}/'
-    amt = amount_of(facts_of(p["id"]))
-    yen = extract_any_yen(amt) if amt else 0
-    amt_disp = (amount_prefix(amt) + format_sum_yen(yen)) if yen else "—"
+    amt_disp, yen = amount_display(amount_of(facts_of(p["id"])))
     ev_attr, catname, color = program_cat_of(p)
     return (
         f'<tr data-nm="{esc(p["title"])}" data-ev="{esc(ev_attr)}" '
@@ -3172,9 +3223,7 @@ def nearby_munis(m, n=8):
     return out
 
 def _amt_short(p):
-    amt = amount_of(facts_of(p["id"]))
-    yen = extract_any_yen(amt) if amt else 0
-    return (amount_prefix(amt) + format_sum_yen(yen)) if yen else "—"
+    return amount_display(amount_of(facts_of(p["id"])))[0]
 
 def primary_cat(cats):
     return next((x for x in (cats or []) if x in CAT_BY_ID), None)
@@ -4765,7 +4814,7 @@ SEARCH_JS = """(function(){
  var box=document.getElementById('hsearch');if(!box)return;
  var form=box.closest('form'),ac=document.getElementById('hsac'),
      grid=document.getElementById('areapanels');if(!form||!ac)return;
- var munis=[].slice.call(grid?grid.querySelectorAll('li'):[]).map(function(li){
+ var munis=[].slice.call(grid?grid.querySelectorAll('li[data-nm]'):[]).map(function(li){
   var a=li.querySelector('a'),mt=li.querySelector('.mt');
   return {nm:li.getAttribute('data-nm')||'',yo:li.getAttribute('data-yo')||'',
           ro:li.getAttribute('data-ro')||'',mt:mt?mt.textContent:'',
@@ -4876,10 +4925,25 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
     # 都県の表示順は東京を主役として先頭に、以降は関東の慣用順（人口規模順に近い）。
     _pref_order = ["13", "14", "11", "12", "08", "09", "10"]
     _sbp = stats_by_pref or {AGG_PREF: muni_stats}
-    _ordered = [
-        (c, sorted(_sbp[c], key=lambda x: (YOMI.get(x[0]["municipality_name"], x[0]["municipality_name"]), x[1])))
-        for c in _pref_order if _sbp.get(c)
-    ]
+    _RG_ORDER = {"ku": 0, "tama": 1, "island": 2}
+    def _sort_key(c):
+        def k(x):
+            nm = x[0]["municipality_name"]
+            rg = _RG_ORDER[region_of(nm)] if c == AGG_PREF else 0   # 東京は 23区→多摩→島しょ
+            return (rg, YOMI.get(nm, nm), x[1])
+        return k
+    _ordered = [(c, sorted(_sbp[c], key=_sort_key(c))) for c in _pref_order if _sbp.get(c)]
+    _RG_LABEL = {"ku": "東京23区", "tama": "多摩地域", "island": "島しょ部"}
+    def _panel_items(c, rows):
+        out = []; cur = None
+        for m, s_, n in rows:
+            if c == AGG_PREF:
+                rg = region_of(m["municipality_name"])
+                if rg != cur:
+                    cur = rg
+                    out.append(f'<li class="mg-h" aria-hidden="true">{_RG_LABEL[rg]}</li>')
+            out.append(_muni_li(m, s_, n, c))
+        return "".join(out)
     _total_muni = sum(len(rows) for _, rows in _ordered)
     def _muni_li(m, s, n, code):
         return (f'<li data-nm="{esc(m["municipality_name"])}" '
@@ -4898,7 +4962,7 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
         f'<ul class="mgrid" id="{"mgrid" if c == AGG_PREF else "pg-" + c}" '
         f'data-pref="{c}" role="tabpanel" aria-label="{esc(pref_name(c))}の市区町村"'
         f'{"" if c == AGG_PREF else " hidden"}>'
-        + "".join(_muni_li(m, s, n, c) for m, s, n in rows) + "</ul>"
+        + _panel_items(c, rows) + "</ul>"
         for c, rows in _ordered)
     amt_sec = amount_rankings_html(cat_entries)
     _latest = sorted(SPECIAL_FEATURES, key=lambda f: (f["updated"], f["slug"]), reverse=True)[:4]
@@ -4933,9 +4997,10 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
 {area_tabs}
 </div>
 </div>
-<div id="areapanels">
+<div id="areapanels" class="clamp">
 {area_panels}
 </div>
+<p class="mg-more"><button type="button" id="mg-more">市区町村をすべて表示</button></p>
 <p class="mnone" id="mnone" hidden>該当する市区町村が見つかりません。条件を変えてお試しください。</p>
 </div>
 </section>
@@ -4970,6 +5035,8 @@ def build_home(muni_stats, score, cat_entries=None, other_prefs=None, stats_by_p
  var tabs=[].slice.call(document.querySelectorAll('.prefchip')),
      panels=[].slice.call(document.querySelectorAll('#areapanels>ul'));
  if(!tabs.length)return;
+ var mb=document.getElementById('mg-more'),ap=document.getElementById('areapanels');
+ if(mb&&ap)mb.addEventListener('click',function(){{ap.classList.remove('clamp');mb.parentNode.hidden=true;}});
  tabs.forEach(function(t){{t.addEventListener('click',function(){{
   var pf=t.getAttribute('data-pref');
   tabs.forEach(function(x){{var on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);}});
@@ -5434,6 +5501,14 @@ p.lead2{color:var(--muted);font-size:var(--fs-sm);margin:.1rem 0 .6rem}
 .mchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mchip.on b{opacity:.85}
 ul.mgrid[hidden]{display:none}
+ul.mgrid li.mg-h{grid-column:1/-1;border:0;padding:.6rem 0 0;font-weight:var(--fw-bold);font-size:var(--fs-sm);color:var(--muted)}
+ul.mgrid li.mg-h:hover{background:none;box-shadow:none}
+.mg-more{display:none;margin:.2rem 0 0;text-align:center}
+.mg-more button{font:inherit;font-weight:var(--fw-semi);font-size:var(--fs-md);color:var(--accent);background:#fff;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:var(--radius);padding:.6rem 1rem;width:100%;cursor:pointer}
+@media(max-width:640px){
+ #areapanels.clamp ul.mgrid li:nth-child(n+17){display:none}
+ .mg-more{display:block}
+}
 ul.mgrid li[hidden]{display:none}
 .preftabs{row-gap:.45rem}
 .preftabs .prefchip{padding:.34rem .8rem}

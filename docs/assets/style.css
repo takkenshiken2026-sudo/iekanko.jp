@@ -142,6 +142,14 @@ p.lead2{color:var(--muted);font-size:var(--fs-sm);margin:.1rem 0 .6rem}
 .mchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mchip.on b{opacity:.85}
 ul.mgrid[hidden]{display:none}
+ul.mgrid li.mg-h{grid-column:1/-1;border:0;padding:.6rem 0 0;font-weight:var(--fw-bold);font-size:var(--fs-sm);color:var(--muted)}
+ul.mgrid li.mg-h:hover{background:none;box-shadow:none}
+.mg-more{display:none;margin:.2rem 0 0;text-align:center}
+.mg-more button{font:inherit;font-weight:var(--fw-semi);font-size:var(--fs-md);color:var(--accent);background:#fff;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:var(--radius);padding:.6rem 1rem;width:100%;cursor:pointer}
+@media(max-width:640px){
+ #areapanels.clamp ul.mgrid li:nth-child(n+17){display:none}
+ .mg-more{display:block}
+}
 ul.mgrid li[hidden]{display:none}
 .preftabs{row-gap:.45rem}
 .preftabs .prefchip{padding:.34rem .8rem}

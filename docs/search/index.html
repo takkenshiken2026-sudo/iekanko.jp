@@ -86,7 +86,7 @@ y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
  var box=document.getElementById('hsearch');if(!box)return;
  var form=box.closest('form'),ac=document.getElementById('hsac'),
      grid=document.getElementById('areapanels');if(!form||!ac)return;
- var munis=[].slice.call(grid?grid.querySelectorAll('li'):[]).map(function(li){
+ var munis=[].slice.call(grid?grid.querySelectorAll('li[data-nm]'):[]).map(function(li){
   var a=li.querySelector('a'),mt=li.querySelector('.mt');
   return {nm:li.getAttribute('data-nm')||'',yo:li.getAttribute('data-yo')||'',
           ro:li.getAttribute('data-ro')||'',mt:mt?mt.textContent:'',
