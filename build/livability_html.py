@@ -75,6 +75,26 @@ def fmt_yen_emphasis_html(v: Optional[int]) -> str:
             f'<span class="fig-bunit">{esc(unit)}</span>')
 
 
+def _benefit_label(t: dict) -> str:
+    """カテゴリ別合計の内訳ラベル（一時金・助成と毎月の手当は別に数える）。"""
+    parts = []
+    if t.get("n_amt"):
+        parts.append(f'一時金・助成{t["n_amt"]}件')
+    if t.get("n_m"):
+        parts.append(f'毎月{t["n_m"]}件')
+    return " / ".join(parts) + f' （{t["n_prog"]}制度）'
+
+
+def _benefit_val_html(t: dict) -> str:
+    """一時金・助成の合計を大きく、毎月の手当の合計を「＋月◯円」で添える（足し合わせない）。"""
+    out = fmt_yen_emphasis_html(t["yen_sum"]) if t.get("yen_sum") else ""
+    if t.get("m_sum"):
+        num, unit = fmt_yen_parts(t["m_sum"])
+        sep = "＋" if out else ""
+        out += f'<span class="fig-bmon">{sep}月{esc(num)}{esc(unit)}</span>'
+    return out
+
+
 def fmt_pax(v: Optional[int]) -> str:
     if not v:
         return "—"
@@ -292,8 +312,8 @@ def figures_section_html(slug: str, data: Optional[dict] = None, part: str = "al
             benefit_rows.append(
                 f'<a class="fig-brow fig-cat-total" href="{esc(t["href"])}"{style}>'
                 f'<span class="fig-btag {tc}">{esc(t["label"])}</span>'
-                f'<span class="fig-blabel">{t["n_amt"]}件 / {t["n_prog"]}制度</span>'
-                f'<span class="fig-bval">{fmt_yen_emphasis_html(t["yen_sum"])}</span></a>'
+                f'<span class="fig-blabel">{esc(_benefit_label(t))}</span>'
+                f'<span class="fig-bval">{_benefit_val_html(t)}</span></a>'
             )
     else:
         for b in benefits:
@@ -432,7 +452,7 @@ def figures_section_html(slug: str, data: Optional[dict] = None, part: str = "al
         return (
             '<section class="figures" id="figures-benefit">'
             f'<div class="figures-intro"><h2>{_hi("yen")}もらえるお金の目安</h2>'
-            f'<p>{esc(name)}で受けられる手当・助成を、目的・年代カテゴリごとの合計目安で示しています（金額が分かる制度の上限・月額などを合算）。</p></div>'
+            f'<p>{esc(name)}で受けられる手当・助成を、目的・年代カテゴリごとの合計目安で示しています。大きな数字は一時金・助成の合計（上限額を含む）、「＋月」は毎月の手当の合計です。貸付・減免・医療費の自己負担上限は含みません。</p></div>'
             f'<div class="figures-grid">{benefit_block}</div>'
             f'{anim}</section>'
         )

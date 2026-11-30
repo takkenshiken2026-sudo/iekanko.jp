@@ -2043,7 +2043,7 @@ def amount_prefix(amt_text):
 # 「以上・以下・未満」が続く額（所得等の基準額）、年・回・日・一時金などの語を挟む額は含めない。
 # 最小額の10倍を超える額は別種の金額とみなして幅から外す。月額が無い制度は従来どおり。
 _YEN_TOKEN = re.compile(r'(\d+(?:\.\d+)?)\s*万円|(?<![0-9.])([0-9][0-9,]*)\s*円')
-_MONTH_MARK = re.compile(r'月額|月々|毎月|(?<![0-9０-９])月')
+_MONTH_MARK = re.compile(r'月額|月々|毎月|[1１]\s*(?:か|ヶ|カ|ケ)?月(?:につき|あたり|当たり)|(?<![0-9０-９後生])[1１]\s*(?:か|ヶ|カ|ケ)月(?![児健頃後未以まのにか])|(?<![0-9０-９かヶカケ])月')
 _NOT_MONTHLY = re.compile(r'年|回|日|入園|入学|一時|支度|修了|出産|祝')
 _THRESHOLD_AFTER = re.compile(r'\s*(?:以上|以下|未満|超|を超)')
 _MONTH_CAP = re.compile(r'(?:月額?|毎月)\s*(?:の)?\s*(?:上限|限度)|(?:上限|限度)(?:額)?\s*(?:は)?\s*月額?|月\s*[0-9][0-9,]*(?:\.\d+)?\s*万?円\s*(?:まで|を限度|限度)')
@@ -2062,8 +2062,13 @@ def monthly_yen_values(text):
         seg = t[prev_end:m.start()]
         if _THRESHOLD_AFTER.match(t, m.end()):        # 基準額（以上・以下・未満）は対象外
             prev_end = m.end(); prev_m = False; continue
-        is_m = bool(_MONTH_MARK.search(seg)) or (
-            prev_m and len(seg) <= 12 and not _NOT_MONTHLY.search(seg))
+        # 月額の印のあとに「確認」を挟む額は月額としない
+        # （例:「上限10万円（月額は公式ページでご確認ください）。…上限50万円」の50万円）
+        mk = None
+        for mk in _MONTH_MARK.finditer(seg):
+            pass
+        is_m = (mk is not None and "確認" not in seg[mk.end():]) or (
+            prev_m and len(seg) <= 12 and "。" not in seg and not _NOT_MONTHLY.search(seg))
         if is_m and 1000 <= v <= 50000000:
             out.append(v)
         prev_end = m.end(); prev_m = is_m
@@ -2089,17 +2094,81 @@ def amount_display(amt_text):
         return pre + format_sum_yen(hi), hi
     return amount_prefix(amt_text) + format_sum_yen(yen), yen
 
-def amount_sum_of_programs(items):
-    """プログラム一覧の支給額合計と、金額が取れた件数。"""
-    total = 0
-    n_amt = 0
+# 「もらえるお金」の合計に入れない金額:
+#  - 貸付（返済が必要）
+#  - 減免・手続き（金額は所得基準や保険料・負担額）
+#  - 医療費助成・高額療養費など（金額は窓口の自己負担上限で、支給額ではない）
+#  - 金額がすべて自己負担額・利用料・所得基準を指すもの
+_SUM_LOAN = re.compile(r'貸付|貸し付け|貸与|融資|資金の貸|利子補給')
+_SUM_BURDEN_TITLE = re.compile(
+    r'高額療養|高額介護|負担限度額|限度額適用|限度額認定|医療証|マル[障乳子青親福]'
+    r'|(?:子ども|こども|子供|小児|乳幼児|児童|子|心身障害者|重度心身障害者|障害者|障がい者|重度障害者'
+    r'|ひとり親家庭等?|ひとり親|母子家庭等|父子家庭|高校生等?|中学生|義務教育就学児|妊産婦|高齢者)等?の?医療費')
+_SUM_BURDEN_NEAR = re.compile(r'(?:自己負担|本人負担|利用者負担|負担額|利用料)(?:額|分)?[^上助支補分割]{0,8}$')
+_SUM_THRESHOLD_AFTER = re.compile(r'\s*(?:以上|以下|未満|超(?!過)|を超)')
+
+def amount_kind(p, amt):
+    """合計用の金額区分。("once"|"month", 円額) か、合計に入れないものは (None, 0)。
+    once = 一時金・助成（上限額を含む）、month = 毎月の手当・助成（月額の上限側）。"""
+    if not amt:
+        return None, 0
+    yen = extract_any_yen(amt)
+    if not yen:
+        return None, 0
+    title = p["title"] or ""
+    if _SUM_LOAN.search(title) or _SUM_LOAN.search(amt[:40]):
+        return None, 0
+    if p["program_type"] in ("reduction", "procedure") or _SUM_BURDEN_TITLE.search(title):
+        return None, 0
+    t = re.sub(r"<[^>]+>", "", amt).replace("，", ",")
+    ok_vals = set(); prev = 0
+    for m in _YEN_TOKEN.finditer(t):
+        seg = t[max(prev, m.start() - 16):m.start()]
+        prev = m.end()
+        try:
+            v = int(float(m.group(1)) * 10000) if m.group(1) else int(m.group(2).replace(",", ""))
+        except ValueError:
+            continue
+        if not (1000 <= v <= 50000000):
+            continue
+        if _SUM_BURDEN_NEAR.search(seg) or _SUM_THRESHOLD_AFTER.match(t, m.end()):
+            continue
+        ok_vals.add(v)
+    if not ok_vals:          # 円額がすべて自己負担額・利用料・所得基準
+        return None, 0
+    disp, hi = amount_display(amt)
+    if disp.startswith("月"):
+        return "month", hi
+    if yen not in ok_vals:     # 代表額が所得基準・自己負担額だった場合は支給側の額に置き換える
+        yen = max(ok_vals)
+    return "once", yen
+
+def amount_split_of_programs(items):
+    """一覧の金額合計を区分別に返す: (一時金・助成の合計, 件数, 月額の合計, 件数)。"""
+    once = n_once = month = n_month = 0
     for p in items:
-        amt = amount_of(facts_of(p["id"]))
-        yen = extract_any_yen(amt) if amt else None
-        if yen:
-            total += yen
-            n_amt += 1
-    return total, n_amt
+        k, yen = amount_kind(p, amount_of(facts_of(p["id"])))
+        if k == "once":
+            once += yen; n_once += 1
+        elif k == "month":
+            month += yen; n_month += 1
+    return once, n_once, month, n_month
+
+def amount_sum_of_programs(items):
+    """一時金・助成（上限額を含む）の合計と件数。月額・貸付・自己負担上限は含めない。"""
+    once, n_once, _m, _nm = amount_split_of_programs(items)
+    return once, n_once
+
+SUM_NOTE = "一時金・助成の合計は上限額を含む目安です。毎月の手当（月額）は別に示し、貸付・減免・医療費の自己負担上限は含みません。"
+
+def sum_phrase(once, n_once, month, n_month):
+    """「一時金・助成の合計X（a件）・毎月の手当 月Y（b件）」の短い文。"""
+    parts = []
+    if once:
+        parts.append(f"一時金・助成の合計{format_sum_yen(once)}（{n_once}件）")
+    if month:
+        parts.append(f"毎月の手当 月{format_sum_yen(month)}（{n_month}件）")
+    return "・".join(parts)
 
 
 def benefit_totals_by_event(progs, slug):
@@ -2110,10 +2179,12 @@ def benefit_totals_by_event(progs, slug):
         items = [p for p in progs if ev_slug in prog_ev[p["id"]]]
         if not items:
             continue
-        yen_sum, n_amt = amount_sum_of_programs(items)
-        if not n_amt:
+        yen_sum, n_amt, m_sum, n_m = amount_split_of_programs(items)
+        if not (n_amt or n_m):
             continue
         totals.append({
+            "m_sum": m_sum,
+            "n_m": n_m,
             "ev": ev_slug,
             "label": ev_name,
             "color": EV_META[ev_slug][2],
@@ -2129,7 +2200,7 @@ def cnt_with_sum_html(n_prog, yen_sum):
     """制度数バッジ + 金額合計バッジ。"""
     html_s = f'<span class="cnt">{n_prog}</span>'
     if yen_sum:
-        html_s += f'<span class="csum" title="金額が分かる制度の合計（上限・月額などの目安）">計{esc(format_sum_yen(yen_sum))}</span>'
+        html_s += f'<span class="csum" title="一時金・助成の合計（上限額を含む目安。月額・貸付・自己負担上限は含まない）">計{esc(format_sum_yen(yen_sum))}</span>'
     return html_s
 
 def _rank_rows_from_hikaku(cid, mode, top_n=5):
@@ -2640,8 +2711,9 @@ def compute_scores():
             evs={CAT_BY_ID[cid][2] for cid in cats if cid in CAT_BY_ID}
             d=muni_ev_prog.setdefault(m["id"],{})
             y=muni_ev_yen.setdefault(m["id"],{})
-            amt = amount_of(facts_of(p["id"]))
-            yen = extract_any_yen(amt) if amt else None
+            k, yen = amount_kind(p, amount_of(facts_of(p["id"])))
+            if k != "once":
+                yen = 0
             for ev in evs:
                 d[ev]=d.get(ev,0)+1
                 if yen:
@@ -3611,7 +3683,7 @@ def build_ranking(ev, score, pref_code=AGG_PREF, avg=None):
             f'<td class="dt">{s["prog"]}制度</td>'
             f'<td class="dt yen">{yen_cell}</td></tr>')
     title=f"{ev_name}の制度がある{pn}の自治体｜掲載数・金額でみる"
-    desc=clip(f"{persona}向けに、{ev_name}関連の制度掲載数が多い{pn}の自治体から順に確認できます。金額が分かる制度の合計もあわせて表示します。",118)
+    desc=clip(f"{persona}向けに、{ev_name}関連の制度掲載数が多い{pn}の自治体から順に確認できます。一時金・助成の合計額もあわせて表示します。",118)
     chart_js=('''<script>(function(){var root=document.currentScript&&document.currentScript.previousElementSibling;'''
               '''if(!root||!root.classList.contains("chartcard"))root=document.querySelector(".chartcard");'''
               '''if(!root)return;var chips=[].slice.call(root.querySelectorAll("[data-rsort].mchip"));'''
@@ -3626,9 +3698,9 @@ def build_ranking(ev, score, pref_code=AGG_PREF, avg=None):
         f'<button type="button" class="mchip" data-rsort="yen" aria-pressed="false">金額順</button>'
         f'</div>'
         f'<div class="rsort-panel" data-rsort="prog">{chart_prog}'
-        f'<p class="cap">上位15自治体（掲載制度数順）の制度数と金額合計</p></div>'
+        f'<p class="cap">上位15自治体（掲載制度数順）の制度数と一時金・助成の合計</p></div>'
         f'<div class="rsort-panel" data-rsort="yen" hidden>{chart_yen}'
-        f'<p class="cap">上位15自治体（金額合計順）の金額合計と制度数</p></div>'
+        f'<p class="cap">上位15自治体（一時金・助成の合計順）の合計額と制度数</p></div>'
         f'</div>'
     )
     chart_block = chart_with_affiliate(chartcard_html, affiliate_html("ranking", ev))
@@ -3641,7 +3713,7 @@ def build_ranking(ev, score, pref_code=AGG_PREF, avg=None):
 <div class="area-head-main">
 <span class="badge" style="--pc:{color}">{esc(persona)}</span>
 <h1>{esc(ev_name)}の制度がある{esc(pn)}の自治体</h1>
-<p class="lead">「{esc(persona)}」向けに、{esc(ev_name)}関連の制度を掲載している件数が多い自治体から順に並べています。金額が分かる制度の合計（上限・月額などの目安）も併記します。表の「制度数」「金額合計」見出しをクリックすると並び替えできます。</p>
+<p class="lead">「{esc(persona)}」向けに、{esc(ev_name)}関連の制度を掲載している件数が多い自治体から順に並べています。一時金・助成の合計（上限額を含む目安）も併記します。表の「制度数」「一時金・助成の合計」見出しをクリックすると並び替えできます。</p>
 </div>
 {photo_figure(*EV_PHOTO[ev], "evphoto")}
 </div>
@@ -3652,11 +3724,11 @@ def build_ranking(ev, score, pref_code=AGG_PREF, avg=None):
 <th class="rk">順位</th>
 <th class="mn">自治体</th>
 <th class="sortable" data-sort="prog" aria-sort="descending"><button type="button">制度数 <span class="sarr"></span></button></th>
-<th class="sortable" data-sort="yen" aria-sort="none"><button type="button">金額合計（目安） <span class="sarr"></span></button></th>
+<th class="sortable" data-sort="yen" aria-sort="none"><button type="button">一時金・助成の合計（目安） <span class="sarr"></span></button></th>
 </tr></thead>
 <tbody>{''.join(trs)}</tbody></table></div>
 {RANK_TABLE_JS}
-<p class="notice">掲載件数・金額合計は当サイトの収録状況に基づく目安です。月額と一時金を単純合算しているため、実際の手厚さや受給可否を示すものではありません。詳細・申請可否は各自治体の公式ページでご確認ください。</p>
+<p class="notice">掲載件数・金額は当サイトの収録状況に基づく目安です。金額は一時金・助成の合計で、上限額を含みます（毎月の手当・貸付・減免・医療費の自己負担上限は含みません）。実際の手厚さや受給可否を示すものではありません。詳細・申請可否は各自治体の公式ページでご確認ください。</p>
 {rel_rankings(ev, hb)}
 {back_link}"""
     il={"@context":"https://schema.org","@type":"ItemList","name":f"{ev_name}の制度がある{pn}の自治体",
@@ -3789,7 +3861,7 @@ def build_region_ranking(rk, ev, score):
     chart = svg_bars(crows, max_prog, "制度") if crows else ""
     chart_fig = (f'<figure class="cmpchart" style="--pc:{color}">'
                  f'<figcaption>{esc(rname)}で{esc(ev_name)}の制度掲載数が多い{unit_word}（上位{len(crows)}）</figcaption>'
-                 f'{chart}<p class="c-cap">掲載制度数と、金額が分かる制度の合計の目安。'
+                 f'{chart}<p class="c-cap">掲載制度数と、一時金・助成の合計の目安（上限額を含み、毎月の手当は含まない）。'
                  f'当サイトの収録に基づく目安で、実際の手厚さや受給可否を示すものではありません。</p></figure>') if chart else ""
     # 順位表（全件）
     trs = []
@@ -3802,7 +3874,7 @@ def build_region_ranking(rk, ev, score):
                    f'<td class="dt">{s["prog"]}制度</td><td class="dt yen">{yen_cell}</td></tr>')
     table = (f'<div class="tablewrap"><table class="cmp rank"><thead><tr>'
              f'<th class="rk">順位</th><th class="mn">{unit_word}</th>'
-             f'<th class="dt">制度数</th><th class="dt">金額合計（目安）</th></tr></thead>'
+             f'<th class="dt">制度数</th><th class="dt">一時金・助成の合計（目安）</th></tr></thead>'
              f'<tbody>{"".join(trs)}</tbody></table></div>')
     top = with_prog[0] if with_prog else (ranked[0] if ranked else None)
     lead = f'{esc(rname)}（{len(rmunis)}{unit_word}）で、{esc(ev_name)}に関する制度の掲載数が多い順にランキングしました。'
@@ -3840,7 +3912,7 @@ def build_region_ranking(rk, ev, score):
 </div></div>
 {chart_with_affiliate(chart_fig, affiliate_html("ranking", ev))}
 {table}
-<p class="note">※掲載件数・金額合計は当サイトの収録状況に基づく目安です。月額と一時金を単純合算しているため、実際の手厚さや受給可否を示すものではありません。詳細・申請可否は各自治体の公式ページでご確認ください。</p>
+<p class="note">※掲載件数・金額は当サイトの収録状況に基づく目安です。金額は一時金・助成の合計で、上限額を含みます（毎月の手当・貸付・減免・医療費の自己負担上限は含みません）。実際の手厚さや受給可否を示すものではありません。詳細・申請可否は各自治体の公式ページでご確認ください。</p>
 {rel}
 <h2>{ic("help","hi")}よくある質問</h2>
 {faq_html}
@@ -3983,10 +4055,10 @@ def build_find_hub(score):
     body=f"""
 <h1>目的・年代から制度がある地域を探す</h1>
 <p class="lead">ライフステージや目的を選ぶと、その分野の制度を掲載している東京都の自治体を件数順に確認できます。
-「引っ越し先選び」や「いま住む街で使える制度の確認」にお使いください。金額が分かる制度の合計もあわせて表示します。</p>
+「引っ越し先選び」や「いま住む街で使える制度の確認」にお使いください。一時金・助成の合計額（上限額を含む目安）もあわせて表示します。</p>
 <p class="kb-acts"><a class="kbtn kbtn-main" href="/shindan/">お住まいの市区町村と世帯の状況から診断する {CHEV_R}</a></p>
 {purpose_cards_html(score)}
-<p class="note">※掲載件数・金額合計は当サイトの収録状況に基づく目安です。詳細・最新情報は各自治体の公式ページでご確認ください。</p>
+<p class="note">※掲載件数・金額は当サイトの収録状況に基づく目安です。金額は一時金・助成の合計（上限額を含む）で、毎月の手当・貸付・医療費の自己負担上限は含みません。詳細・最新情報は各自治体の公式ページでご確認ください。</p>
 {pref_sec}
 <p><a href="/hikaku/">制度カテゴリごとの自治体比較を見る {CHEV_R}</a></p>"""
     page(path="/find/index.html",title="目的・年代から探す｜東京都の制度がある自治体",
@@ -4004,15 +4076,21 @@ def area_map_html(m, slug, mn):
             f'alt="東京都における{esc(mn)}の位置を示した地図" decoding="async">'
             f'<figcaption>東京都のなかの{esc(mn)}の位置</figcaption></figure>')
 
-def area_stats_meta_html(mn, ev_name, n_prog, yen_sum=None, n_amt=0, color=None):
-    """自治体×ライフイベントページの件数・金額サマリー（数字を大きく表示）。"""
+def area_stats_meta_html(mn, ev_name, n_prog, yen_sum=None, n_amt=0, color=None, m_sum=0, n_m=0):
+    """自治体×ライフイベントページの件数・金額サマリー（数字を大きく表示）。
+    一時金・助成（上限額を含む）と毎月の手当（月額）は足さずに別々に示す。"""
     pc = f' style="--pc:{color}"' if color else ''
     nums = f'<span class="astat"><strong>{n_prog}</strong><small>件</small></span>'
     if yen_sum:
-        nums += (f'<span class="astat astat-yen">'
-                 f'<span class="astat-lbl">金額が分かるもの合計</span>'
+        nums += (f'<span class="astat astat-yen" title="{esc(SUM_NOTE)}">'
+                 f'<span class="astat-lbl">一時金・助成の合計</span>'
                  f'<span class="astat-row"><strong>{esc(format_sum_yen(yen_sum))}</strong>'
                  f'<small>（{n_amt}件）</small></span></span>')
+    if m_sum:
+        nums += (f'<span class="astat astat-yen" title="{esc(SUM_NOTE)}">'
+                 f'<span class="astat-lbl">毎月の手当の合計</span>'
+                 f'<span class="astat-row"><strong>月{esc(format_sum_yen(m_sum))}</strong>'
+                 f'<small>（{n_m}件）</small></span></span>')
     return (f'<p class="meta area-meta"{pc}>'
             f'<span class="area-meta-lbl">{esc(mn)}・{esc(ev_name)}関連の制度</span>'
             f'<span class="area-meta-nums">{nums}</span></p>')
@@ -4042,16 +4120,16 @@ def build_muni_event(m, slug, ev_slug, ev_name, ev_intro, progs):
             f'{other_lis}</ul></div>')
     title = f"{mn}で{ev_name}のときに使える制度・手当・助成【一覧】"
     desc = clip(f"{mn}で{ev_name}のときに受けられる給付金・手当・助成制度を一覧でまとめました。{ev_intro}", 118)
-    yen_sum, n_amt = amount_sum_of_programs(items)
-    stats_meta = area_stats_meta_html(mn, ev_name, len(items), yen_sum or None, n_amt, EV_META[ev_slug][2])
+    yen_sum, n_amt, m_sum, n_m = amount_split_of_programs(items)
+    stats_meta = area_stats_meta_html(mn, ev_name, len(items), yen_sum or None, n_amt, EV_META[ev_slug][2], m_sum, n_m)
 
     # ── ページ固有の編集リード（機械的な一覧だけにしないための独自本文）──
     n_items = len(items)
     top_names = [p["title"] for p in ordered[:3]]
     top_txt = "、".join(top_names)
     guide_slug = ev_slug.replace("_", "-")
-    yen_phrase = (f"（うち金額の分かるもの{n_amt}件・合計{esc(format_sum_yen(yen_sum))}）"
-                  if yen_sum and n_amt else "")
+    _sp = sum_phrase(yen_sum, n_amt, m_sum, n_m)
+    yen_phrase = f"（{esc(_sp)}）" if _sp else ""
     eg_html = (f"<p>たとえば<strong>{esc(top_txt)}</strong>などがあります。"
                f"下の一覧では、制度ごとに対象・支給額・申請方法・期限を、"
                f"公式情報の出典と最終確認日つきで確認できます。"
@@ -4203,12 +4281,10 @@ def build_muni(m, slug, score, avg):
     progs = programs_of(m["id"])
     # 全制度を1つの一覧に（検索・カテゴリ絞り込み・並び替え可能）
     counts={}
-    yen_sums={}
     prog_ev={p["id"]:[e["slug"] for e in events_of(p["id"])] for p in progs}
     for ev_slug,(ev_name,ev_intro) in EVENTS.items():
         items=[p for p in progs if ev_slug in prog_ev[p["id"]]]
         counts[ev_slug]=len(items)
-        yen_sums[ev_slug]=amount_sum_of_programs(items)[0]
     # カテゴリ順（EVENTS順→その他）に重複なく整列
     ordered, prog_ev = order_programs_by_category(progs)
     ev_order=list(EVENTS.keys())
@@ -4239,9 +4315,8 @@ def build_muni(m, slug, score, avg):
       f'{program_table_html("".join(li_html))}'
       f'<p class="pnone" id="pnone" hidden>該当する制度が見つかりません。条件を変えてお試しください。</p>'
       f'{purpose_html}</section>')
-    total_yen = sum(yen_sums.values())
-    # 同一制度が複数ライフイベントに紐づく場合があるため、全体合計はプログラム単位で再計算
-    total_yen, total_amt_n = amount_sum_of_programs(progs)
+    # 同一制度が複数ライフイベントに紐づく場合があるため、全体合計はプログラム単位で計算
+    total_yen, total_amt_n, total_m, total_m_n = amount_split_of_programs(progs)
     mid=m["id"]
     # ほかの市区町村（同一都道府県内・種別を問わず五十音順の近隣）を対等に回遊
     _tj={"special_ward":"区","city":"市","town":"町","village":"村"}
@@ -4280,8 +4355,9 @@ def build_muni(m, slug, score, avg):
     except Exception:
         live_benefit = live_place = live_stats = ""
     lead_extra = f"全{len(progs)}件"
-    if total_yen:
-        lead_extra += f"・金額が分かるもの合計{format_sum_yen(total_yen)}（{total_amt_n}件）"
+    _sp = sum_phrase(total_yen, total_amt_n, total_m, total_m_n)
+    if _sp:
+        lead_extra += f"・{_sp}"
     body = f"""
 <div class="area-head">
 <div class="area-head-main">
@@ -6041,6 +6117,7 @@ table.cmp.rank tr.top3 td.mn a{font-weight:var(--mn-fw)}
 .fig-brow.fig-cat-total .fig-bval{display:inline-flex;align-items:baseline;gap:.12rem;font-size:inherit;font-weight:inherit;color:inherit}
 .fig-brow.fig-cat-total .fig-bnum{font-size:clamp(1.25rem,2.5vw,1.65rem);font-weight:var(--fw-black);color:var(--pc-ev,var(--fg));font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .fig-brow.fig-cat-total .fig-bunit{font-size:var(--fs-xs);color:var(--muted);font-weight:var(--fw-normal)}
+.fig-brow.fig-cat-total .fig-bmon{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--muted);margin-left:.25rem;white-space:nowrap}
 .fig-brow.fig-cat-total .fig-blabel{font-size:var(--fs-sm);color:var(--muted);font-weight:var(--fw-normal)}
 .fig-brow:hover{background:color-mix(in srgb,var(--accent) 5%,transparent);text-decoration:none}
 .fig-btag{font-size:var(--fs-xs);font-weight:var(--fw-bold);color:#fff;background:#6b7c8f;border-radius:4px;padding:.12rem .35rem;text-align:center}
