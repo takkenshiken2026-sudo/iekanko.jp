@@ -5888,7 +5888,7 @@ ul.cmplist .cnt2{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
 .cmpsec-h .pic .ev-ic{width:15px;height:15px}
 .homeguide{margin:1.9rem 0}
 ul.guidegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem;margin:.6rem 0}
-ul.guidegrid li{display:block;border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden}
+ul.guidegrid li{display:block;border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden}
 ul.guidegrid li a{display:block;font-weight:600;text-decoration:none}
 ul.guidegrid .gthumb{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--soft);border-bottom:1px solid var(--line)}
 ul.guidegrid .gthumb img{display:block;width:100%;height:100%;object-fit:cover}
