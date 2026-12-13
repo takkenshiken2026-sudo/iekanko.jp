@@ -2562,6 +2562,7 @@ def page(*, path, title, description, canonical, jsonld=None, robots="index,foll
 <nav class="fnav" aria-label="サイト情報">
 <a href="/">トップ</a>・<a href="/find/">目的・年代から探す</a>・<a href="/hikaku/">制度を比較する</a>・<a href="/kurashi-data/">暮らしデータ</a>・<a href="/guide/">くらしの制度ガイド</a>・<a href="/tokushu/">特集</a>・<a href="/about/">運営者情報</a>・<a href="/update-policy/">情報の更新方針</a>・<a href="/disclaimer/">免責事項</a>・<a href="/privacy/">プライバシーポリシー</a>{FOOTER_CONTACT_HTML}
 </nav>
+<p class="sister">姉妹サイト：<a href="https://study.iekanko.jp/">まなびナビ（子どもの学び・無料プリント・小学校受験）</a></p>
 <p class="copy">© {ESTABLISHED} {esc(SITE_SHORT)}（関東1都6県307自治体・出典付き / 最終確認日を明記）</p>
 </footer>
 <script>document.addEventListener("click",function(e){{var tr=e.target.closest("tr[data-href]");if(!tr||e.target.closest("a,button,input,label,select"))return;var u=tr.getAttribute("data-href");if(u)location.href=u;}});
@@ -3510,6 +3511,16 @@ def compare_insight_html(cid, label, entries, all_entries, have, n_amt, pref_cod
             f'対象・条件で変わるため、申請前に各自治体ページの出典リンクで最新情報をご確認ください。</p></section>')
 
 # ── 比較ページ（被リンク磁石）────────────────────────────────────────────────
+# 姉妹サイト「まなびナビ」（子どもの学び・小学校受験）への関連リンク（2026-12-13）
+MANABI_URL = "https://study.iekanko.jp"
+MANABI_BOX_CIDS = {"child_shugaku", "child_iwai"}
+def manabi_box():
+    return (f'<div class="cmpbox"><strong>子どもの学び・小学校受験の情報（姉妹サイト「まなびナビ」）</strong><ul>'
+            f'<li><a href="{MANABI_URL}/print/">年齢・テーマ別の無料プリント（印刷・答えつき） {CHEV_R}</a></li>'
+            f'<li><a href="{MANABI_URL}/shogaku/">小学校受験の学校一覧（偏差値・倍率・学費・試験日） {CHEV_R}</a></li>'
+            f'<li><a href="{MANABI_URL}/">まなびナビのトップ（年齢別の学び・家庭での練習） {CHEV_R}</a></li>'
+            f'</ul></div>')
+
 def build_compare(cid, entries, counts=None, pref_code=None):
     """entries: [(m, slug, program, amount, idx), ...]  単一都道府県の同一カテゴリ分"""
     counts = counts or {}
@@ -3580,7 +3591,7 @@ def build_compare(cid, entries, counts=None, pref_code=None):
 <tbody>{''.join(rows)}</tbody></table></div>
 {miss_html}
 <p class="note">※金額は制度改定で変わります。申請前に必ず各自治体の公式ページ（各自治体ページ内の出典リンク）でご確認ください。</p>
-{rel_html}
+{rel_html}{manabi_box() if cid in MANABI_BOX_CIDS else ''}
 <h2>{ic("help","hi")}よくある質問</h2>
 {faq_html}
 <p><a href="/hikaku{hb}/">{CHEV_L} 制度カテゴリ比較の一覧にもどる</a></p>"""
@@ -4684,7 +4695,7 @@ def build_guides():
 <h1>{esc(h1title)}</h1>
 <p class="lead">{esc(lead)}</p>
 {photo_figure(_ehfn, _ehalt, css="progphoto arthero", eager=True, base=WEB_BASE, credit=None)}
-{secs_html}{affiliate_html("guide", slug)}{rel}
+{secs_html}{affiliate_html("guide", slug)}{rel}{manabi_box() if ev_slug == "childcare" else ""}
 {note}
 """)
         page(path=f"/guide/{slug}/index.html",
@@ -5906,6 +5917,8 @@ ul.guidegrid .pdesc{display:block;font-size:var(--fs-sm);color:var(--muted);marg
 .chart-pr-row .prbox{flex:0 0 auto;width:100%;max-width:640px}
 }
 footer .copy{margin:.3rem 0 0}
+footer .sister{margin:0 0 .5rem}
+footer .sister a{color:var(--muted)}
 .doc h2{font-size:var(--fs-h2);margin-top:2rem;padding-bottom:.35rem;border-bottom:2px solid var(--badge)}
 .doc .lead{margin-bottom:1rem}
 ul.plainlist{margin:.3rem 0 .3rem 1.1rem;padding:0}
