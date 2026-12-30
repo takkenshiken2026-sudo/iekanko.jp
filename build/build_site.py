@@ -1985,6 +1985,32 @@ SPECIAL_FEATURES = [
     ("立川市：養育費確保支援事業","https://www.city.tachikawa.lg.jp/kosodate/m-kosodate/1004938/1004955.html"),
     ("国立市：養育費確保支援補助金","https://www.city.kunitachi.tokyo.jp/soshiki/Dept04/Div02/Sec01/gyomu/kunisapo/hitorioya/9262.html"),
   ]},
+ {"slug":"2027-jitensha-helmet-hojo",
+  "badge":"交通安全・子育て",
+  "updated":"2026-12-30",
+  "body_file":"2027-jitensha-helmet-hojo.html",
+  "h1":"自転車ヘルメットの購入補助を関東の市区町村で比較｜上限2,000円が目安、3,000円の区・1,000円の市と受け取り方の4つの型",
+  "title":"自転車ヘルメットの購入補助を比較｜上限2,000円が目安・3,000円の自治体・協力店割引と申請の違い",
+  "description":"自転車ヘルメットの購入費補助は1個あたり上限2,000円（購入額の2分の1）が最も多く、足立区・浦安市などは3,000円、小田原市・愛川町などは1,000円。協力店での割引・購入後の申請・ポイント・講習会受講の4つの型、子どもと高齢者に限る市、中学生の通学用は対象外の市、東京都の補助（1個1,000円まで）と実施15区市、安全基準マークや期限の注意点を公式ページで整理します。",
+  "lead":"自転車に乗るすべての人にヘルメットの着用が努力義務になり、購入費を補助する市区町村が増えました。補助額の違い、協力店割引や購入後の申請など受け取り方の型、対象年齢の違い、申請で失敗しやすい点を公式ページをもとに整理しました。",
+  "faq":[
+    ("自転車ヘルメットの補助はいくらですか？",
+     "1個あたり上限2,000円（購入額の2分の1）とする市区町村が最も多くあります。東京都足立区は協力店で3,000円引き、千葉県浦安市は2026年度から上限3,000円に引き上げました。神奈川県小田原市・愛川町などは1,000円です。"),
+    ("どこで買っても補助を受けられますか？",
+     "市区町村によります。東京都千代田区や港区はインターネットでの購入も対象ですが、江東区・豊島区・足立区などは協力店での割引の方式で、協力店以外で買うと対象外です。買う前に住んでいる市区町村の方式を確かめてください。"),
+    ("子どもが大きくなったら買い替え分も補助されますか？",
+     "原則は1人1回限りです。ただし東京都港区は、13歳未満の子どもについて成長に合わせた買い替えを踏まえ、年度ごとに1回申請できるとしています。"),
+    ("東京都に住んでいればどこでも補助がありますか？",
+     "ありません。東京都は区市町村の助成額の2分の1（1個1,000円まで）を補助する仕組みで、都民に直接補助はしていません。都の公式ページでは、2026年4月1日現在で千代田区・港区・江東区・足立区・立川市・調布市など15区市が実施しています。"),
+  ],
+  "sources":[
+    ("東京都都民安全総合対策本部：区市町村が実施する自転車乗車用ヘルメット購入補助事業","https://www.tomin-anzen.metro.tokyo.lg.jp/kotsu/jitensha/anzennriyou-sokushin/jitensyahelmet/0000002262"),
+    ("千代田区：自転車用ヘルメット購入費補助事業","https://www.city.chiyoda.lg.jp/koho/machizukuri/kotsu/kotsuanzen/helmet-konyuhojo.html"),
+    ("港区：自転車用ヘルメットの購入費を助成します","https://www.city.minato.tokyo.jp/koutsutaisaku/event/herumextuto.html"),
+    ("江東区：自転車用ヘルメット購入費用助成","https://www.city.koto.lg.jp/470801/kurashi/kotsu/kotsuanzen/helmet.html"),
+    ("足立区：自転車用ヘルメットが3,000円引きで購入できます","https://www.city.adachi.tokyo.jp/kotsu/2023anzen.html"),
+    ("鴻巣市：自転車乗車用ヘルメット購入費補助金","https://www.city.kounosu.saitama.jp/page/18216.html"),
+  ]},
  {"slug":"2026-tashi-daigaku-mushoka",
   "badge":"教育費・大学無償化",
   "updated":"2026-11-12",
@@ -2313,6 +2339,7 @@ CAT_PHOTO = {
  "house_kekkon": ("moving-boxes.jpg", "新生活の引っ越し"),
  "house_iju": ("moving-boxes.jpg", "移住の引っ越し"),
  "child_vaccine": ("child-clinic.jpg", "小児科の待合室"),
+ "safe_helmet": ("child-parent.jpg", "親子"),
  "house_sansedai": ("house-sansedai.jpg", "二世帯住宅の外観"),
  "house_reform": ("house-reform.jpg", "住宅の手すり設置工事"),
  "house_taishin": ("house-taishin.jpg", "耐震補強工事"),
@@ -2473,6 +2500,7 @@ FEATURE_HERO = {
  "2027-iju-shienkin": ("moving-boxes.jpg","移住の引越し"),
  "2027-keirou-iwaikin": ("iwai-shussan-noshi.jpg","お祝いののし袋"),
  "2027-hotei-yoikuhi": ("child-hitorioya-clinic.jpg","ひとり親家庭の相談窓口"),
+ "2027-jitensha-helmet-hojo": ("child-parent.jpg","親子"),
  "2026-tashi-daigaku-mushoka": ("child-parent.jpg","大学進学を控えた親子"),
  "2026-jido-teate": ("child-parent.jpg","親子がノートPCを見る様子"),
  "2026-shussan-hoken-tekiyo": ("preg-birth.jpg","母子健康手帳を見る妊婦と夫"),
@@ -2599,6 +2627,7 @@ TAXONOMY = [
  ("house_kekkon","結婚新生活支援","moving",["結婚新生活","新婚新生活","新婚世帯移住定住"],[]),
  ("house_iju","移住支援金・移住定住の支援","moving",["移住支援金","移住支援事業","移住定住","移住促進","移住・定住"],["移住定住促進住宅","結婚新生活支援補助金"]),
  ("child_vaccine","子どもの任意予防接種の助成","childcare",["おたふく","小児インフルエンザ","子どものインフルエンザ","子どもインフルエンザ","こどものインフルエンザ","こどもインフルエンザ","ロタウイルス","免疫が消失","骨髄移植"],["帯状疱疹","高齢者"]),
+ ("safe_helmet","自転車ヘルメット購入補助","childcare",["自転車.{0,6}ヘルメット"],[]),
 ]
 CAT_BY_ID = {c[0]:c for c in TAXONOMY}
 
@@ -2641,6 +2670,7 @@ EXTRA_CHART_CATS = [
  ("eld_iwai","支給額の目安","generic"),
  ("eld_yougu","助成上限の目安","generic"),
  ("dis_yougu","助成上限の目安","generic"),
+ ("safe_helmet","補助額の目安","generic"),
 ]
 CHART_SPEC = {}
 for _ev, _specs in AMOUNT_RANK_BY_EVENT:
@@ -4304,6 +4334,7 @@ FEATURE_CATS = {
     "2027-iju-shienkin":         (["house_iju", "house_kekkon"], None),
     "2027-keirou-iwaikin":       (["eld_iwai"], None),
     "2027-hotei-yoikuhi":        (["child_fuyou", "child_hitorioya"], None),
+    "2027-jitensha-helmet-hojo": (["safe_helmet"], None),
     "2026-hochoki-josei":        (["eld_hochoki"], None),
 }
 # 深掘りガイドのテーマ -> カテゴリ（GUIDE_THEME_DATA に無い給食費のみ補う）
