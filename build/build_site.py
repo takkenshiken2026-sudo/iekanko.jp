@@ -2011,6 +2011,34 @@ SPECIAL_FEATURES = [
     ("足立区：自転車用ヘルメットが3,000円引きで購入できます","https://www.city.adachi.tokyo.jp/kotsu/2023anzen.html"),
     ("鴻巣市：自転車乗車用ヘルメット購入費補助金","https://www.city.kounosu.saitama.jp/page/18216.html"),
   ]},
+ {"slug":"2027-bohan-kiki-hojo",
+  "badge":"住まい・防犯",
+  "updated":"2026-12-30",
+  "body_file":"2027-bohan-kiki-hojo.html",
+  "h1":"防犯カメラ・カメラ付きインターホンの補助を東京都の区市町村で比較｜都の基準は上限1万円、世田谷区は全額・上限4万円",
+  "title":"防犯カメラ・防犯機器の補助を比較｜東京都の上限1万円と区市町村の上乗せ・締め切り",
+  "description":"東京都の防犯機器等購入緊急補助（令和7・8年度、費用の2分の1・上限1万円）に区市町村が上乗せし、世田谷区は全額で上限4万円、港区は4分の3で上限4万円、江東区・品川区・練馬区は4分の3で上限3万円、千代田区は都の基準どおり上限1万円。4万円の機器で最大3万円の差。対象機器、令和7年度受給者は対象外などの注意点、令和9年1〜3月の締め切りを公式ページで整理します。",
+  "lead":"東京都は防犯カメラや補助錠など、自宅の防犯機器の購入費を区市町村を通じて補助しています。都の基準に区市町村が上乗せするため、補助率と上限額は区市ごとに大きく違います。令和8年度の内容と締め切り、申請で失敗しやすい点を公式ページをもとに整理しました。",
+  "faq":[
+    ("東京都の防犯機器の補助はいくらですか？",
+     "都の基準は費用の2分の1、1世帯あたり上限1万円です。区市町村が上乗せしている場合があり、世田谷区は全額で上限4万円、港区は4分の3で上限4万円、江東区・品川区・練馬区・板橋区・目黒区は4分の3で上限3万円です。"),
+    ("都と区の両方に申請する必要がありますか？",
+     "ありません。都の補助は区市町村を通じて出る仕組みで、区市町村の補助金に都の分が含まれています。申請先は住んでいる区市町村だけです。"),
+    ("去年補助を受けましたが、今年も申請できますか？",
+     "原則できません。令和7年度に都の補助を受けた人は令和8年度に都の補助を受けられず、多くの区市が1世帯1回限りとしています。足立区は区独自分のみ対象になる場合があるなど、扱いは区市によって異なります。"),
+    ("2027年度も補助は続きますか？",
+     "わかりません。都の補助は令和7・8年度の2年間の緊急対策とされ、江東区と府中市は令和8年度で終了予定と明記しています。続くかどうかは2027年度の予算で決まります。"),
+  ],
+  "sources":[
+    ("東京都都民安全総合対策本部：令和８年度東京都防犯機器等購入緊急補助事業","https://www.tomin-anzen.metro.tokyo.lg.jp/chian/suishin-seibi/kobetsu-bouhan-hojyo"),
+    ("世田谷区：住まいの防犯対策サポート事業","https://www.city.setagaya.lg.jp/02045/23301.html"),
+    ("港区：住まいの防犯対策助成事業","https://www.city.minato.tokyo.jp/seikatsuanzen/bosai-anzen/sekatsuanzen/jose/bohantaisaku.html"),
+    ("江東区：住まいの防犯対策補助事業","https://www.city.koto.lg.jp/056153/bosai/bohan/7053.html"),
+    ("練馬区：住まいの防犯対策助成","https://www.city.nerima.tokyo.jp/kurashi/bosai/bohan/R8sumaibouhantaisaku.html"),
+    ("千代田区：防犯機器等購入費補助","https://www.city.chiyoda.lg.jp/koho/kurashi/bohan/yobo/bohankiki-hojo.html"),
+    ("府中市：防犯機器等導入助成事業","https://www.city.fuchu.tokyo.jp/bosaibohan/bohan/bouhankikijosei.html"),
+    ("足立区：防犯対策補助金","https://www.city.adachi.tokyo.jp/kikikanri/bosai/bohan/reiwa8bouhanhojyokin.html"),
+  ]},
  {"slug":"2026-tashi-daigaku-mushoka",
   "badge":"教育費・大学無償化",
   "updated":"2026-11-12",
@@ -2340,6 +2368,7 @@ CAT_PHOTO = {
  "house_iju": ("moving-boxes.jpg", "移住の引っ越し"),
  "child_vaccine": ("child-clinic.jpg", "小児科の待合室"),
  "safe_helmet": ("child-parent.jpg", "親子"),
+ "safe_bohan": ("house-rent.jpg", "住まいの鍵"),
  "house_sansedai": ("house-sansedai.jpg", "二世帯住宅の外観"),
  "house_reform": ("house-reform.jpg", "住宅の手すり設置工事"),
  "house_taishin": ("house-taishin.jpg", "耐震補強工事"),
@@ -2501,6 +2530,7 @@ FEATURE_HERO = {
  "2027-keirou-iwaikin": ("iwai-shussan-noshi.jpg","お祝いののし袋"),
  "2027-hotei-yoikuhi": ("child-hitorioya-clinic.jpg","ひとり親家庭の相談窓口"),
  "2027-jitensha-helmet-hojo": ("child-parent.jpg","親子"),
+ "2027-bohan-kiki-hojo": ("house-solar.jpg","住宅の外観"),
  "2026-tashi-daigaku-mushoka": ("child-parent.jpg","大学進学を控えた親子"),
  "2026-jido-teate": ("child-parent.jpg","親子がノートPCを見る様子"),
  "2026-shussan-hoken-tekiyo": ("preg-birth.jpg","母子健康手帳を見る妊婦と夫"),
@@ -2628,6 +2658,7 @@ TAXONOMY = [
  ("house_iju","移住支援金・移住定住の支援","moving",["移住支援金","移住支援事業","移住定住","移住促進","移住・定住"],["移住定住促進住宅","結婚新生活支援補助金"]),
  ("child_vaccine","子どもの任意予防接種の助成","childcare",["おたふく","小児インフルエンザ","子どものインフルエンザ","子どもインフルエンザ","こどものインフルエンザ","こどもインフルエンザ","ロタウイルス","免疫が消失","骨髄移植"],["帯状疱疹","高齢者"]),
  ("safe_helmet","自転車ヘルメット購入補助","childcare",["自転車.{0,6}ヘルメット"],[]),
+ ("safe_bohan","住まいの防犯機器補助","moving",["防犯機器","防犯対策","防犯カメラ","防犯設備","防犯用品","防犯物品"],["街頭","町会","自治会","商店街","自動通話録音機の"]),
 ]
 CAT_BY_ID = {c[0]:c for c in TAXONOMY}
 
@@ -2671,6 +2702,7 @@ EXTRA_CHART_CATS = [
  ("eld_yougu","助成上限の目安","generic"),
  ("dis_yougu","助成上限の目安","generic"),
  ("safe_helmet","補助額の目安","generic"),
+ ("safe_bohan","補助上限額","generic"),
 ]
 CHART_SPEC = {}
 for _ev, _specs in AMOUNT_RANK_BY_EVENT:
@@ -4335,6 +4367,7 @@ FEATURE_CATS = {
     "2027-keirou-iwaikin":       (["eld_iwai"], None),
     "2027-hotei-yoikuhi":        (["child_fuyou", "child_hitorioya"], None),
     "2027-jitensha-helmet-hojo": (["safe_helmet"], None),
+    "2027-bohan-kiki-hojo": (["safe_bohan"], "13"),
     "2026-hochoki-josei":        (["eld_hochoki"], None),
 }
 # 深掘りガイドのテーマ -> カテゴリ（GUIDE_THEME_DATA に無い給食費のみ補う）
