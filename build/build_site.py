@@ -2702,7 +2702,7 @@ EXTRA_CHART_CATS = [
  ("eld_yougu","助成上限の目安","generic"),
  ("dis_yougu","助成上限の目安","generic"),
  ("safe_helmet","補助額の目安","generic"),
- ("safe_bohan","補助上限額","generic"),
+ ("safe_bohan","補助上限額","cap"),
 ]
 CHART_SPEC = {}
 for _ev, _specs in AMOUNT_RANK_BY_EVENT:
@@ -2764,6 +2764,17 @@ def extract_rank_yen(text, mode):
     t = t.replace("，", ",")
     if not t or "記載を確認中" in t:
         return None
+    if mode == "cap":
+        # 「上限◯円」の最初の値だけを使う（「1,000円未満切り捨て」「補助対象経費上限」を拾わない）。
+        # 品目ごとに上限が分かれる制度はグラフに載せない。
+        if "品目ごと" in t:
+            return None
+        t2 = re.sub(r"(\d) (\d{3})円", r"\1\2円", t)
+        t2 = re.sub(r"(\d+)万(\d)千円", lambda m: f"{int(m.group(1))*10000+int(m.group(2))*1000}円", t2)
+        m = re.search(r"(?<!経費)上限(?:額)?[はが：:\s]*(?:([0-9,]+)\s*円|(\d+(?:\.\d+)?)\s*万円)", t2)
+        if not m:
+            return None
+        return _yen_int(m.group(1)) if m.group(1) else int(float(m.group(2)) * 10000)
     if mode == "generic":
         vals = []
         for m in re.finditer(r"(\d+(?:\.\d+)?)\s*万円", t):
