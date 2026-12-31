@@ -28,7 +28,7 @@ EXP_EVENTS=${EXP_EVENTS:-5}
 #   （build/add_national_programs.py、noindex）→ programs=7749 / facts=35702。
 # 制度・自治体を増減したら都度この既定値も更新するか、環境変数で上書きすること。
 EXP_PROGRAMS=${EXP_PROGRAMS:-7993}
-EXP_FACTS=${EXP_FACTS:-36698}
+EXP_FACTS=${EXP_FACTS:-36730}
 
 counts() {  # DB の主要件数を "muni events programs facts" として出力
   python3 - "$1" <<'PY'
